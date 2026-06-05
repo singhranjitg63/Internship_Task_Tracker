@@ -21,8 +21,8 @@
     <!-- Google Font -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
         rel="stylesheet">
-    <link href="layout.css"
-        rel="stylesheet">        
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.css" />
+    <link href="{{ asset('css/layout.css') }}" rel="stylesheet">    
 
 </head>
 
@@ -65,7 +65,7 @@
 
                 </a>
 
-                <a href="{{ route('tasksListing') }}"
+                <a href="{{ route('tasks.index') }}"
                     class="btn btn-dark text-start">
 
                     <i class="bi bi-list-check me-2"></i>
@@ -74,7 +74,7 @@
 
                 </a>
 
-                <a href="#"
+                <a href=""
                     class="btn btn-dark text-start">
 
                     <i class="bi bi-file-earmark-text me-2"></i>
@@ -180,7 +180,18 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+  @if(session('success'))
+  <script>
+    toastr.options = {
+      "closeButton": true,
+      "progressBar": true,
+      "timeOut": "2000",
+    };
+    toastr.success("{{session('success')}}");
+  </script>
+  @endif
 </body>
 
 </html>

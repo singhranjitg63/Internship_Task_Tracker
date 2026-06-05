@@ -130,7 +130,7 @@
 
                                 <input type="text"
                                     name="phone"
-                                    value="{{ old('phone', $intern->phone) }}"
+                                    value="{{ old('phone', $intern->profile->phone ?? '') }}"
                                     class="form-control"
                                     placeholder="e.g. +1 987 654 3210">
 
@@ -148,7 +148,7 @@
 
                                     <input type="date"
                                         name="joining_date"
-                                        value="{{ old('joining_date', $intern->joining_date) }}"
+                                        value="{{ old('joining_date', $intern->profile->joining_date ?? '') }}"
                                         class="form-control">
 
                                     <span class="input-group-text bg-white">
@@ -171,11 +171,11 @@
                                     class="form-control">
 
                             </div>
-                            @if($intern->image)
+                            @if(optional($intern->profile)->image)
 
                             <div class="mt-2">
 
-                                <img src="{{ asset('uploads/interns/' . $intern->image) }}"
+                                <img src="{{ asset('uploads/interns/' . $intern->profile->image) }}"
                                     width="80"
                                     height="80"
                                     class="rounded-circle border object-fit-cover">

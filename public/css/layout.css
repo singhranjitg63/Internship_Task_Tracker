@@ -210,8 +210,9 @@ body {
 
 .table td {
     font-size: 13px;
-    padding: 16px;
+    padding: 12px;
     vertical-align: middle;
+    margin-top: 14px;
 }
 
 .badge {
@@ -258,5 +259,12 @@ body {
 }
 
 
-/* intern listing */
+/* pagination  */
+.w-5.h-5 {
+    width: 25px
+}
+
+.flex.gap-2 {
+    display: none;
+}
 

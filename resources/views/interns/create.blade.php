@@ -117,6 +117,36 @@
                                     placeholder="e.g. john.doe@example.com">
 
                             </div>
+                            <!-- Password -->
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Password
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="password"
+                                    name="password"
+                                    class="form-control"
+                                    placeholder="Enter password">
+
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Confirm Password
+                                    <span class="text-danger">*</span>
+                                </label>
+
+                                <input type="password"
+                                    name="password_confirmation"
+                                    class="form-control"
+                                    placeholder="Confirm password">
+
+                            </div>
+
 
                             <!-- Phone -->
                             <div class="col-md-6">

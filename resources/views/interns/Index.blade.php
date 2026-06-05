@@ -16,6 +16,7 @@
         </a>
 
     </div>
+    
 
     <!-- Filter Card -->
     <div class="card border-0 shadow-sm mb-4">
@@ -146,10 +147,10 @@
 
                                 <div class="d-flex align-items-center gap-3">
 
-                                    @if($intern->image)
+                                    @if($intern->profile && $intern->profile->image)
 
-                                    <img src="{{ asset('uploads/interns/' . $intern->image) }}"
-                                        class="rounded-circle object-fit-cover"
+                                    <img src="{{ asset('uploads/interns/'.$intern->profile->image) }}"
+                                        class="rounded-circle"
                                         width="45"
                                         height="45">
 
@@ -172,10 +173,13 @@
 
                             <td>{{ $intern->email }}</td>
 
-                            <td>{{ $intern->phone }}</td>
+                            <td>{{ $intern->profile->phone ?? '-' }}</td>
 
                             <td>
-                                {{ \Carbon\Carbon::parse($intern->joining_date)->format('M d, Y') }}
+                                {{ optional($intern->profile)->joining_date
+    ? \Carbon\Carbon::parse($intern->profile->joining_date)->format('M d, Y')
+    : '-'
+}}
                             </td>
 
                             <td>
@@ -203,6 +207,11 @@
                             <td class="text-center">
 
                                 <div class="d-flex justify-content-center gap-2">
+
+                                    <a href="{{ route('interns.view', $intern->id) }}"
+                                        class="btn btn-sm btn-outline-info">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
 
                                     <a href="{{ route('interns.edit', $intern->id) }}"
                                         class="btn btn-sm btn-outline-warning">
