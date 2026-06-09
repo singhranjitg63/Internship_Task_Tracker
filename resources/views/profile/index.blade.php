@@ -4,7 +4,7 @@
 
         <!-- Page Title -->
         <div class="mb-4">
-            <h1 class="fw-bold">Profile</h1>
+            <h2 class="fw-bold">Profile</h2>
 
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0">
@@ -40,7 +40,10 @@
 
                             <div class="position-relative">
 
-                                <img src="https://i.pravatar.cc/150?img=12"
+                                <img
+                                    src="{{ $user->profile && $user->profile->image
+        ? asset('uploads/interns/'.$user->profile->image)
+        : 'https://i.pravatar.cc/150?img=12' }}"
                                     class="rounded-circle border"
                                     width="120"
                                     height="120"
@@ -55,26 +58,30 @@
 
                             <div>
 
-                                <h2 class="fw-bold mb-3">
-                                    Arjun Sharma
-                                </h2>
+                                <h4 class="fw-bold mb-3">
+                                    {{ $user->name }}
+                                </h4>
 
                                 <div class="d-flex flex-wrap gap-2 mb-3">
 
                                     <span class="badge bg-primary fs-6">
                                         <i class="bi bi-people me-1"></i>
-                                        Team Lead
+                                        {{ $user->role->role_name }}
                                     </span>
 
                                     <span class="badge bg-success fs-6">
-                                        Active
+                                        {{ ucfirst($user->status) }}
                                     </span>
 
                                 </div>
 
                                 <p class="text-muted mb-0">
                                     <i class="bi bi-calendar-event me-2"></i>
-                                    Joined on Mar 15, 2023
+                                    Joined on
+                                    {{ optional($user->profile)->joining_date
+    ? \Carbon\Carbon::parse($user->profile->joining_date)->format('d M Y')
+    : 'N/A'
+}}
                                 </p>
 
                             </div>
@@ -98,7 +105,7 @@
 
                                 <input type="text"
                                     class="form-control"
-                                    value="Arjun Sharma">
+                                    value="{{ $user->name }}">
 
                             </div>
 
@@ -123,7 +130,27 @@
 
                                 <input type="email"
                                     class="form-control"
-                                    value="arjun.sharma@company.com">
+                                    value="{{ $user->email }}">
+
+                            </div>
+                            <div class="mb-4">
+
+                                <label class="form-label fw-semibold">
+                                    Phone
+                                </label>
+
+                                <div class="input-group">
+
+                                    <span class="input-group-text">
+                                        <i class="bi bi-telephone"></i>
+                                    </span>
+
+                                    <input type="text"
+                                        class="form-control"
+                                        value="{{ optional($user->profile)->phone }}"
+                                        readonly>
+
+                                </div>
 
                             </div>
 

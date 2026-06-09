@@ -4,7 +4,7 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
 
         <div>
-            <h1 class="fw-bold mb-1">Interns</h1>
+            <h2 class="fw-bold mb-1">Interns</h2>
             <p class="text-secondary mb-0">
                 Manage intern accounts and track their status
             </p>
@@ -99,15 +99,15 @@
     </div>
 
     <!-- Alert -->
+    <!-- 
     <div class="alert alert-info d-flex align-items-center gap-2 shadow-sm mb-4">
-
         <i class="bi bi-info-circle-fill"></i>
 
         <span>
             Team Leads can add, edit, view, activate, or deactivate interns.
         </span>
 
-    </div>
+    </div> -->
 
     <!-- Table Card -->
     <div class="card border-0 shadow-sm">
@@ -138,71 +138,44 @@
                         @forelse($interns as $intern)
 
                         <tr>
-
-                            <td class="px-4">
-                                {{ $loop->iteration }}
-                            </td>
-
-                            <td>
-
-                                <div class="d-flex align-items-center gap-3">
-
+                            <td class="px-4">{{ $loop->iteration }}</td>
+                            <td><div class="d-flex align-items-center gap-3">
                                     @if($intern->profile && $intern->profile->image)
-
                                     <img src="{{ asset('uploads/interns/'.$intern->profile->image) }}"
                                         class="rounded-circle"
                                         width="45"
                                         height="45">
-
                                     @else
-
                                     <img src="https://ui-avatars.com/api/?name={{ urlencode($intern->name) }}"
                                         class="rounded-circle"
                                         width="45"
                                         height="45">
-
                                     @endif
-
                                     <span class="fw-semibold">
                                         {{ $intern->name }}
                                     </span>
-
                                 </div>
-
                             </td>
-
                             <td>{{ $intern->email }}</td>
-
                             <td>{{ $intern->profile->phone ?? '-' }}</td>
-
                             <td>
                                 {{ optional($intern->profile)->joining_date
-    ? \Carbon\Carbon::parse($intern->profile->joining_date)->format('M d, Y')
-    : '-'
-}}
+                                 ? \Carbon\Carbon::parse($intern->profile->joining_date)->format('M d, Y'): '-'
+                                }}
                             </td>
-
                             <td>
-
                                 @if($intern->status == 'active')
-
                                 <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
                                     Active
                                 </span>
-
                                 @else
-
                                 <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
                                     Inactive
                                 </span>
-
                                 @endif
-
                             </td>
 
-                            <td>
-                                0
-                            </td>
+                           <td>{{ $intern->tasks_count }}</td>
 
                             <td class="text-center">
 

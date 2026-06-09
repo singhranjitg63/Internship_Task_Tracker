@@ -1,1 +1,18 @@
 *.sqlite*
+role table->
+
+users=>
+
+role_id
+status
+name 
+email
+pass
+
+users_profile->
+
+phone 
+joining_date
+image
+
+

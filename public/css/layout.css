@@ -205,7 +205,7 @@ body {
 .table th {
     font-size: 13px;
     color: #64748b;
-    padding: 16px;
+    /* padding: 16px; */
 }
 
 .table td {

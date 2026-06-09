@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <h1 class="fw-bold mb-1">Tasks</h1>
+            <h2 class="fw-bold mb-1">Tasks</h2>
             <p class="text-muted mb-0">
                 View, search and manage all tasks assigned to interns.
             </p>
@@ -154,14 +154,16 @@
                                 </a>
 
                                 <form action="{{ route('tasks.delete', $task->id) }}"
-                                        method="POST">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="btn btn-sm btn-outline-danger"
-                                            onclick="return confirm('Delete this task?')">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </form>
+                                    method="POST">
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Delete this task?')">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                         @endforeach
@@ -179,47 +181,15 @@
         <!-- Pagination -->
         <div class="card-footer bg-white">
 
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
 
                 <div class="text-muted">
-                    Showing 1 to 8 of 24 tasks
+                    Showing {{ $tasks->firstItem() ?? 0 }}
+                    to {{ $tasks->lastItem() ?? 0 }}
+                    of {{ $tasks->total() }} tasks
                 </div>
 
-                <div class="d-flex align-items-center gap-3">
-
-                    <select class="form-select" style="width: 140px;">
-                        <option>10 per page</option>
-                    </select>
-
-                    <ul class="pagination mb-0">
-
-                        <li class="page-item">
-                            <a class="page-link" href="#">
-                                <i class="bi bi-chevron-left"></i>
-                            </a>
-                        </li>
-
-                        <li class="page-item active">
-                            <a class="page-link" href="#">1</a>
-                        </li>
-
-                        <li class="page-item">
-                            <a class="page-link" href="#">2</a>
-                        </li>
-
-                        <li class="page-item">
-                            <a class="page-link" href="#">3</a>
-                        </li>
-
-                        <li class="page-item">
-                            <a class="page-link" href="#">
-                                <i class="bi bi-chevron-right"></i>
-                            </a>
-                        </li>
-
-                    </ul>
-
-                </div>
+                {{ $tasks->links() }}
 
             </div>
 

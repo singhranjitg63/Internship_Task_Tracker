@@ -20,7 +20,7 @@
 
             </a>
 
-           <a href="{{ route('interns.edit',$intern->id) }}"
+            <a href="{{ route('interns.edit',$intern->id) }}"
                 class="btn btn-outline-primary">
 
                 <i class="bi bi-pencil-square me-2"></i>
@@ -28,7 +28,7 @@
 
             </a>
 
-            <a href="#"
+            <a href="{{ route('tasks.create')}}"
                 class="btn btn-success">
 
                 <i class="bi bi-person-plus me-2"></i>
@@ -121,8 +121,8 @@
                                 <tr>
                                     <th>Created Date</th>
                                     <td>
-    {{ $intern->created_at->format('d M Y, h:i A') }}
-</td>
+                                        {{ $intern->created_at->format('d M Y, h:i A') }}
+                                    </td>
                                 </tr>
 
                             </table>
@@ -166,7 +166,7 @@
 
                                     <i class="bi bi-clipboard-check fs-2 text-primary"></i>
 
-                                    <h2 class="fw-bold mt-2">12</h2>
+                                    <h2 class="fw-bold mt-2">{{ $totalTasks }}</h2>
 
                                     <small>Total Tasks</small>
 
@@ -184,7 +184,7 @@
 
                                     <i class="bi bi-clock fs-2 text-warning"></i>
 
-                                    <h2 class="fw-bold mt-2">3</h2>
+                                    <h2 class="fw-bold mt-2">{{ $pendingTasks }}</h2>
 
                                     <small>Pending</small>
 
@@ -202,7 +202,7 @@
 
                                     <i class="bi bi-hourglass-split fs-2 text-primary"></i>
 
-                                    <h2 class="fw-bold mt-2">2</h2>
+                                    <h2 class="fw-bold mt-2">{{ $inProgressTasks }}</h2>
 
                                     <small>In Progress</small>
 
@@ -220,7 +220,7 @@
 
                                     <i class="bi bi-upload fs-2 text-info"></i>
 
-                                    <h2 class="fw-bold mt-2">4</h2>
+                                    <h2 class="fw-bold mt-2">{{ $submittedTasks }}</h2>
 
                                     <small>Submitted</small>
 
@@ -238,7 +238,7 @@
 
                                     <i class="bi bi-check-circle fs-2 text-success"></i>
 
-                                    <h2 class="fw-bold mt-2">7</h2>
+                                    <h2 class="fw-bold mt-2">{{ $approvedTasks }}</h2>
 
                                     <small>Approved</small>
 
@@ -256,7 +256,7 @@
 
                                     <i class="bi bi-x-circle fs-2 text-danger"></i>
 
-                                    <h2 class="fw-bold mt-2">1</h2>
+                                    <h2 class="fw-bold mt-2">{{ $rejectedTasks }}</h2>
 
                                     <small>Rejected</small>
 
@@ -308,84 +308,55 @@
                         <th>Action</th>
 
                     </tr>
-
                 </thead>
-
                 <tbody>
-
+                    @forelse($intern->tasks as $task)
                     <tr>
-
-                        <td>1</td>
-
-                        <td>Design Homepage UI</td>
-
+                        <td>{{ $loop->iteration }}</td>
+                        <td>{{ $task->title }}</td>
                         <td>
-                            <span class="badge bg-danger">
-                                High
-                            </span>
+                            @if($task->priority == 'high')
+                            <span class="badge bg-danger">High</span>
+                            @elseif($task->priority == 'medium')
+                            <span class="badge bg-warning text-dark">Medium</span>
+                            @else
+                            <span class="badge bg-success">Low</span>
+                            @endif
                         </td>
-
-                        <td>25 May 2025</td>
-
                         <td>
-                            <span class="badge bg-primary">
-                                In Progress
-                            </span>
+                            {{ \Carbon\Carbon::parse($task->deadline)->format('d M Y') }}
                         </td>
-
-                        <td>19 May 2025, 04:15 PM</td>
-
                         <td>
-
-                            <a href="#"
+                            @if($task->status == 'pending')
+                            <span class="badge bg-warning text-dark">Pending</span>
+                            @elseif($task->status == 'in_progress')
+                            <span class="badge bg-primary">In Progress</span>
+                            @elseif($task->status == 'submitted')
+                            <span class="badge bg-info">Submitted</span>
+                            @elseif($task->status == 'approved')
+                            <span class="badge bg-success">Approved</span>
+                            @elseif($task->status == 'rejected')
+                            <span class="badge bg-danger">Rejected</span>
+                            @endif
+                        </td>
+                        <td>
+                            {{ $task->updated_at->format('d M Y, h:i A') }}
+                        </td>
+                        <td>
+                            <a href="{{ route('tasks.view', $task->id) }}"
                                 class="btn btn-sm btn-outline-primary">
-
                                 <i class="bi bi-eye"></i>
-
                                 View
-
                             </a>
-
                         </td>
-
                     </tr>
-
+                    @empty
                     <tr>
-
-                        <td>2</td>
-
-                        <td>API Integration</td>
-
-                        <td>
-                            <span class="badge bg-warning text-dark">
-                                Medium
-                            </span>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No tasks assigned yet.
                         </td>
-
-                        <td>30 May 2025</td>
-
-                        <td>
-                            <span class="badge bg-warning text-dark">
-                                Pending
-                            </span>
-                        </td>
-
-                        <td>18 May 2025</td>
-
-                        <td>
-
-                            <a href="#"
-                                class="btn btn-sm btn-outline-primary">
-
-                                <i class="bi bi-eye"></i>
-
-                                View
-
-                            </a>
-
-                        </td>
-
                     </tr>
+                    @endforelse
 
                 </tbody>
 
@@ -399,7 +370,7 @@
                 Showing 1 to 5 of 12 tasks
             </span>
 
-         
+
 
         </div>
 

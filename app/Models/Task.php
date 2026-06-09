@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\TaskReview;
 
 class Task extends Model
 {
@@ -26,4 +27,15 @@ class Task extends Model
     {
         return $this->hasMany(TaskSubmission::class);
     }
+
+    public function latestSubmission()
+    {
+        return $this->hasOne(TaskSubmission::class)->latestOfMany();
+    }
+    public function comments()
+    {
+        return $this->hasMany(TaskComment::class);
+    }
+  
+
 }

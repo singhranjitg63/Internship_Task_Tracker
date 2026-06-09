@@ -1,12 +1,11 @@
 <x-layout>
-
     <div class="container-fluid py-4">
 
         <!-- Page Header -->
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
 
             <div>
-                <h1 class="fw-bold mb-1">Edit Task</h1>
+                <h2 class="fw-bold mb-1">Edit Task</h2>
                 <p class="text-secondary mb-0">
                     Update task details before approval
                 </p>
@@ -35,7 +34,9 @@
 
                 </div>
 
-                <form>
+                <form action="{{ route('tasks.update',$task->id) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
 
                     <!-- Card -->
                     <div class="card shadow-sm border-0">
@@ -49,28 +50,13 @@
                             </h4>
 
                             <div class="mb-3">
-
-                                <label class="form-label fw-semibold">
-                                    Title
-                                </label>
-
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    value="API Integration for Tasks">
-
+                                <label class="form-label fw-semibold">Title</label>
+                                <input type="text" name="title" class="form-control" value="{{ old('title',$task->title) }}">
                             </div>
 
                             <div class="mb-4">
-
-                                <label class="form-label fw-semibold">
-                                    Description
-                                </label>
-
-                                <textarea
-                                    rows="4"
-                                    class="form-control">Build and integrate task management APIs for listing, creating, and updating internship tasks. Ensure validation, proper response messages, and authentication handling.</textarea>
-
+                                <label class="form-label fw-semibold">Description</label>
+                                <textarea name="description" rows="4" class="form-control">{{ old('description',$task->description) }}</textarea>
                             </div>
 
                             <hr>
@@ -84,64 +70,42 @@
                             <div class="row g-3 mb-4">
 
                                 <div class="col-md-3">
-
-                                    <label class="form-label fw-semibold">
-                                        Assigned Intern
-                                    </label>
-
-                                    <select class="form-select">
-                                        <option selected>
-                                            Rahul Sharma
+                                    <label class="form-label fw-semibold">Assigned Intern</label>
+                                    <select name="user_id" class="form-select">
+                                        @foreach($interns as $intern)
+                                        <option value="{{ $intern->id }}"
+                                            {{ old('user_id',$task->user_id) == $intern->id ? 'selected' : '' }}>
+                                            {{ $intern->name }}
                                         </option>
+                                        @endforeach
                                     </select>
+                                </div>
 
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Priority</label>
+                                    <select name="priority" class="form-select">
+                                        <option value="high" {{ old('priority',$task->priority)=='high' ? 'selected' : '' }}> High</option>
+                                        <option value="medium" {{ old('priority',$task->priority)=='medium' ? 'selected' : '' }}>Medium</option>
+                                        <option value="low" {{ old('priority',$task->priority)=='low' ? 'selected' : '' }}>Low</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="form-label fw-semibold">Deadline</label>
+                                    <input type="date" name="deadline" class="form-control" value="{{ old('deadline',$task->deadline) }}">
                                 </div>
 
                                 <div class="col-md-3">
 
-                                    <label class="form-label fw-semibold">
-                                        Priority
-                                    </label>
-
-                                    <select class="form-select">
-                                        <option selected>
-                                            High
-                                        </option>
-                                        <option>Medium</option>
-                                        <option>Low</option>
+                                    <label class="form-label fw-semibold">Status</label>
+                                    <select name="status" class="form-select">
+                                        <option value="pending" {{ old('status',$task->status)=='pending' ? 'selected' : '' }}>Pending</option>
+                                        <option value="in_progress" {{ old('status',$task->status)=='in_progress' ? 'selected' : '' }}>In Progress</option>
+                                        <option value="submitted" {{ old('status',$task->status)=='submitted' ? 'selected' : '' }}>Submitted</option>
+                                        <option value="approved" {{ old('status',$task->status)=='approved' ? 'selected' : '' }}>Approved</option>
+                                        <option value="rejected" {{ old('status',$task->status)=='rejected' ? 'selected' : '' }}>Rejected</option>
                                     </select>
-
                                 </div>
-
-                                <div class="col-md-3">
-
-                                    <label class="form-label fw-semibold">
-                                        Deadline
-                                    </label>
-
-                                    <input
-                                        type="date"
-                                        class="form-control"
-                                        value="2025-05-30">
-
-                                </div>
-
-                                <div class="col-md-3">
-
-                                    <label class="form-label fw-semibold">
-                                        Status
-                                    </label>
-
-                                    <select class="form-select">
-                                        <option selected>
-                                            Approved
-                                        </option>
-                                        <option>Pending</option>
-                                        <option>Rejected</option>
-                                    </select>
-
-                                </div>
-
                             </div>
 
                             <hr>
@@ -150,88 +114,51 @@
                             <h4 class="fw-semibold my-4">
                                 <i class="bi bi-paperclip text-primary me-2"></i>
                                 Attachment
+
                             </h4>
 
                             <!-- Current File -->
+                            @if($task->attachment)
                             <div class="card mb-3">
-
                                 <div class="card-body">
-
-                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
-                                        <div class="d-flex align-items-center">
-
-                                            <i class="bi bi-file-earmark-pdf text-danger fs-1 me-3"></i>
-
-                                            <div>
-
-                                                <div class="fw-semibold">
-                                                    api-task-specification.pdf
-                                                </div>
-
-                                                <small class="text-muted">
-                                                    246 KB · Uploaded on May 20, 2025
-                                                </small>
-
-                                            </div>
-
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <i class="bi bi-file-earmark fs-3 me-2"></i>
+                                            {{ $task->attachment }}
                                         </div>
-
-                                        <button
-                                            type="button"
-                                            class="btn btn-outline-secondary btn-sm">
-
-                                            <i class="bi bi-download"></i>
-
-                                        </button>
-
+                                        <a href="{{ asset('uploads/tasks/'.$task->attachment) }}"
+                                            target="_blank"
+                                            class="btn btn-outline-primary btn-sm">
+                                            View
+                                        </a>
                                     </div>
-
                                 </div>
-
                             </div>
+                            @endif
 
                             <!-- Upload Area -->
                             <div class="border rounded text-center p-4 mb-4">
-
                                 <i class="bi bi-cloud-upload text-secondary fs-3"></i>
-
                                 <div class="mt-2">
-
-                                    <input
-                                        type="file"
-                                        class="form-control">
-
+                                    <input type="file" name="attachment" class="form-control">
                                 </div>
-
                                 <small class="text-muted">
                                     Not available for approved tasks
                                 </small>
-
                             </div>
 
                             <hr>
 
                             <!-- Buttons -->
                             <div class="d-flex justify-content-end gap-3">
-
-                                <button
-                                    type="submit"
-                                    class="btn btn-secondary"
-                                    disabled>
-
+                                <button type="submit" class="btn btn-primary"
+                                    {{ $task->status == 'approved' ? 'disabled' : '' }}>
                                     <i class="bi bi-floppy me-2"></i>
                                     Update Task
-
                                 </button>
-
-                                <a href="{{ route('tasks.index') }}"
-                                    class="btn btn-light border">
-
+                                <a href="{{ route('tasks.index') }}" class="btn btn-light border">
                                     Cancel
-
                                 </a>
-
                             </div>
 
                         </div>

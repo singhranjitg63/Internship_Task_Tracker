@@ -6,7 +6,7 @@
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
 
             <div>
-                <h1 class="fw-bold mb-1">Create Task</h1>
+                <h2 class="fw-bold mb-1">Create Task</h2>
                 <p class="text-secondary mb-0">
                     Create and assign a new task to an active intern
                 </p>

@@ -4,9 +4,9 @@
 
         <div>
 
-            <h1 class="fw-bold mb-1">
+            <h2 class="fw-bold mb-1">
                 Add Intern
-            </h1>
+            </h2>
 
             <p class="text-secondary mb-0">
                 Create a new intern account and profile

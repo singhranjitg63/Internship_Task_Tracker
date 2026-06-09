@@ -1,40 +1,39 @@
 <?php
 
-namespace App\Http\Controllers;
-
-use App\Models\User;
-use App\Models\Role;
-use App\Models\UserProfile;
+namespace App\Http\Controllers\User;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Role;
+use App\Models\User;
+use App\Models\UserProfile;
+
 
 class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::with(['profile', 'role']);
+        $query = User::with(['profile', 'role'])
+            ->withCount('tasks');
 
         $query->whereHas('role', function ($q) {
-
             $q->where('role_name', 'Intern');
         });
 
         if ($request->search) {
-
             $query->where(function ($q) use ($request) {
-
                 $q->where('name', 'like', "%{$request->search}%")
                     ->orWhere('email', 'like', "%{$request->search}%");
             });
         }
 
         if ($request->status && $request->status != 'all') {
-
             $query->where('status', $request->status);
         }
 
-        $interns = $query->latest()->paginate(10);
+        $interns = $query->orderBy('name', 'asc')->paginate(10);
 
         return view('interns.index', compact('interns'));
     }
@@ -202,15 +201,50 @@ class UserController extends Controller
     }
     public function viewIntern($id)
     {
-        $intern = User::with(['profile', 'role'])
-            ->findOrFail($id);
+        $intern = User::with(['profile', 'tasks'])->findOrFail($id);
 
-        // Until tasks table is created
-        $tasks = collect([]);
+        $totalTasks = $intern->tasks->count();
 
-        return view('interns.viewIntern', compact(
-            'intern',
-            'tasks'
-        ));
+        $pendingTasks = $intern->tasks
+            ->where('status', 'pending')
+            ->count();
+
+        $inProgressTasks = $intern->tasks
+            ->where('status', 'in_progress')
+            ->count();
+
+        $submittedTasks = $intern->tasks
+            ->where('status', 'submitted')
+            ->count();
+
+        $approvedTasks = $intern->tasks
+            ->where('status', 'approved')
+            ->count();
+
+        $rejectedTasks = $intern->tasks
+            ->where('status', 'rejected')
+            ->count();
+
+        return view(
+            'interns.viewIntern',
+            compact(
+                'intern',
+                'totalTasks',
+                'pendingTasks',
+                'inProgressTasks',
+                'submittedTasks',
+                'approvedTasks',
+                'rejectedTasks'
+            )
+        );
+    }
+    public function profile()
+    {
+        $user = User::with([
+            'profile',
+            'role'
+        ])->findOrFail(Auth::id());
+
+        return view('profile.index', compact('user'));
     }
 }
