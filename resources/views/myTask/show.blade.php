@@ -208,7 +208,7 @@
                     <button
                         class="btn btn-warning w-100">
 
-                        Start Task
+                        Start
 
                     </button>
 

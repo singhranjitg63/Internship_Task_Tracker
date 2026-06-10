@@ -255,7 +255,7 @@
 
                                 @if($task->status == 'pending')
 
-                                <a href="{{ route('tasks.view',$task->id) }}"
+                                <a href="{{ route('showMyTask',$task->id) }}"
                                     class="btn btn-outline-primary btn-sm">
 
                                     Start Task
@@ -273,7 +273,7 @@
 
                                 @elseif($task->status == 'submitted')
 
-                                <a href="{{ route('submissions.show',$submission->id) }}"
+                                <a href=""
                                     class="btn btn-outline-primary btn-sm">
 
                                     View Submission

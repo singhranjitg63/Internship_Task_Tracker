@@ -69,4 +69,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(TaskSubmission::class);
     }
+    public function isTeamLead()
+    {
+       return $this->role->role_name == 'Team Lead';
+    }
 }

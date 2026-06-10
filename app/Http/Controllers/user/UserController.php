@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\User;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
@@ -246,5 +247,97 @@ class UserController extends Controller
         ])->findOrFail(Auth::id());
 
         return view('profile.index', compact('user'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+
+            'name'  => 'required|max:255',
+
+            'email' => 'required|email|unique:users,email,' . $user->id,
+
+            'phone' => 'required',
+
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+
+        ]);
+
+        $imageName = optional($user->profile)->image;
+
+        if ($request->hasFile('image')) {
+
+            $imageName = time() . '.' .
+                $request->image->extension();
+
+            $request->image->move(
+                public_path('uploads/interns'),
+                $imageName
+            );
+        }
+
+        $user->update([
+
+            'name'  => $request->name,
+
+            'email' => $request->email,
+
+        ]);
+
+        $user->profile()->updateOrCreate(
+
+            ['user_id' => $user->id],
+
+            [
+
+                'phone' => $request->phone,
+
+                'image' => $imageName,
+
+            ]
+        );
+
+        return back()
+            ->with('success', 'Profile updated successfully.');
+    }
+    public function changePassword(Request $request)
+    {
+        $request->validate([
+
+            'current_password' => 'required',
+
+            'new_password' => 'required|min:8|confirmed',
+
+        ]);
+
+        $user = Auth::user();
+
+        if (!Hash::check(
+            $request->current_password,
+            $user->password
+        )) {
+
+            return back()
+                ->withErrors([
+                    'current_password' =>
+                    'Current password is incorrect.'
+                ]);
+        }
+
+        $user->update([
+
+            'password' => Hash::make(
+                $request->new_password
+            )
+
+        ]);
+
+        return back()
+            ->with(
+                'success',
+                'Password changed successfully.'
+            );
     }
 }

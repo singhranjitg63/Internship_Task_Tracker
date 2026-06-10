@@ -94,12 +94,21 @@ Route::get('/logout', function (Request $request) {
 
 })->name('logout');
 
-Route::middleware('auth')->group(function () {
+//profile route 
+Route::middleware('auth')
+    ->prefix('profile')
+    ->name('profile.')
+    ->group(function () {
 
-    Route::get('/profile', [UserController::class, 'profile'])
-        ->name('profile');
+        Route::get('/', [UserController::class, 'profile'])
+            ->name('index');
 
-});
+        Route::put('/update', [UserController::class, 'updateProfile'])
+            ->name('update');
+
+        Route::put('/password', [UserController::class, 'changePassword'])
+            ->name('password');
+    });
 
 Route::prefix('comments')
     ->controller(TaskCommentController::class)

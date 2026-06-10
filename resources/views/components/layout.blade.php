@@ -73,6 +73,7 @@
                     Tasks
 
                 </a>
+                @if(!auth()->user()->isTeamLead())
                 <a href="{{ route('tasks.myTasks') }}"
                     class="btn btn-dark text-start">
 
@@ -81,6 +82,7 @@
                     My Tasks
 
                 </a>
+                @endif
 
                 <a href="{{ route('submissions.index') }}"
                     class="btn btn-dark text-start">
@@ -100,7 +102,7 @@
 
                 </a>
 
-                <a href="{{ route('profile') }}"
+                <a href="{{ route('profile.index') }}"
                     class="btn btn-dark text-start">
 
                     <i class="bi bi-person-circle me-2"></i>
