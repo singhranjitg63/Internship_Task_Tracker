@@ -10,70 +10,81 @@ use Illuminate\Support\Facades\Auth;
 class TaskSubmissionController extends Controller
 {
     public function index()
-{
-    $submissions = TaskSubmission::with(['task', 'user'])
-        ->latest()
-        ->paginate(10);
+    {
+        $submissions = TaskSubmission::with(['task.latestReview', 'user'])
+            ->latest()
+            ->paginate(10);
 
-    return view('submissions.index', compact('submissions'));
-}
+        return view('submissions.index', compact('submissions'));
+    }
     /**
      * Show submission form
      */
-public function create(Task $task)
+   public function create(Task $task)
 {
-    $task->load('submissions');
+    if ($task->user_id != Auth::id()) {
+        abort(403);
+    }
 
     $lastSubmission = $task->submissions()
         ->latest()
         ->first();
 
-    return view('submissions.index', compact(
-        'task',
-        'lastSubmission'
-    ));
+    return view(
+        'submissions.create',
+        compact('task', 'lastSubmission')
+    );
 }
 
     /**
      * Store submission
      */
     public function store(Request $request, Task $task)
-    {
-        $request->validate([
-            'submission_note' => 'required|string',
-            'submission_file' => 'required|file|mimes:zip,pdf,doc,docx,jpg,jpeg,png|max:5120',
-        ]);
+{
+    $request->validate([
+        'submission_note' => 'required|string',
+        'submission_file' => 'required|file|mimes:zip,pdf,doc,docx,jpg,jpeg,png|max:5120',
+    ]);
 
-        $fileName = null;
+    $fileName = null;
 
-        if ($request->hasFile('submission_file')) {
+    if ($request->hasFile('submission_file')) {
 
-            $file = $request->file('submission_file');
+        $file = $request->file('submission_file');
 
-            $fileName = time().'_'.$file->getClientOriginalName();
+        $fileName = time().'_'.$file->getClientOriginalName();
 
-            $file->move(
-                public_path('uploads/submissions'),
-                $fileName
-            );
-        }
-
-        TaskSubmission::create([
-            'task_id'         => $task->id,
-            'user_id'         => Auth::id(),
-            'submission_note' => $request->submission_note,
-            'submission_file' => $fileName,
-            'submitted_at'    => now(),
-        ]);
-
-        $task->update([
-            'status' => 'submitted'
-        ]);
-
-        return redirect()
-            ->route('submissions.create', $task->id)
-            ->with('success', 'Task submitted successfully.');
+        $file->move(
+            public_path('uploads/submissions'),
+            $fileName
+        );
     }
+
+    TaskSubmission::create([
+
+        'task_id' => $task->id,
+
+        'user_id' => Auth::id(),
+
+        'submission_note' => $request->submission_note,
+
+        'submission_file' => $fileName,
+
+        'submitted_at' => now(),
+
+    ]);
+
+    $task->update([
+        'status' => 'submitted'
+    ]);
+
+    return redirect()
+        ->route('showMyTask', $task->id)
+        ->with(
+            'success',
+            'Task submitted successfully.'
+        );
+}
 
     /**
      * Show submission details
@@ -85,4 +96,5 @@ public function create(Task $task)
             compact('submission')
         );
     }
+
 }

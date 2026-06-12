@@ -11,12 +11,25 @@
             </p>
         </div>
 
-        <a href="{{ route('tasks.view',$task->id) }}"
-            class="btn btn-outline-secondary">
+        @if(auth()->user()->isTeamLead())
 
-            Back to Task Details
+<a href="{{ route('tasks.view',$task->id) }}"
+    class="btn btn-outline-secondary">
 
-        </a>
+    Back To Task
+
+</a>
+
+@else
+
+<a href="{{ route('showMyTask',$task->id) }}"
+    class="btn btn-outline-secondary">
+
+    Back To Task
+
+</a>
+
+@endif
 
     </div>
 

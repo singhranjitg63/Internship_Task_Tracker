@@ -1,343 +1,157 @@
 <x-layout>
 
-<div class="container-fluid py-4">
+    <div class="container-fluid py-4">
 
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-4">
+            My Submissions
+        </h2>
 
-        <div>
-            <h1 class="fw-bold">Submit Task</h1>
-            <p class="text-muted mb-0">
-                Upload your completed work for review
-            </p>
-        </div>
+        <div class="card">
 
-        <a href="{{ route('tasks.view', $task->id) }}"
-            class="btn btn-outline-primary">
+            <div class="card-body">
 
-            <i class="bi bi-arrow-left me-2"></i>
-            Back to Task Detail
+                <table class="table table-bordered align-middle">
 
-        </a>
+                    <thead>
 
-    </div>
+                        <tr>
+                            <th>Task</th>
+                            <th>Submission Note</th>
+                            <th>File</th>
+                            <th>Submitted Date</th>
+                            <th>Status</th>
+                            <th>Rejection Reason</th>
+                            <th>Action</th>
+                        </tr>
 
-    <div class="row">
+                    </thead>
 
-        <!-- Left Content -->
-        <div class="col-lg-9">
+                    <tbody>
 
-            <!-- Rejected Alert -->
-            <div class="alert alert-danger">
+                        @forelse($submissions as $submission)
 
-                <div class="d-flex">
+                        <tr>
 
-                    <i class="bi bi-exclamation-triangle-fill fs-3 me-3"></i>
+                            <td>
+                                {{ $submission->task->title }}
+                            </td>
 
-                    <div>
+                            <td>
+                                {{ Str::limit($submission->submission_note,50) }}
+                            </td>
 
-                        <h5 class="mb-1">
-                            Previous submission was rejected
-                        </h5>
+                            <td>
 
-                        <p class="mb-0">
-                            Please add server-side validation, improve error handling,
-                            and update the API documentation before resubmitting.
-                        </p>
+                                @if($submission->submission_file)
 
-                    </div>
+                                <a href="{{ asset('uploads/submissions/'.$submission->submission_file) }}"
+                                    target="_blank"
+                                    class="btn btn-sm btn-outline-primary">
 
-                </div>
+                                    Download
 
-            </div>
+                                </a>
 
-            <!-- Task Summary -->
-            <div class="card shadow-sm mb-4">
+                                @else
 
-                <div class="card-body">
+                                N/A
 
-                    <h4 class="mb-4">
-                        Task Summary
-                    </h4>
+                                @endif
 
-                    <div class="row text-center g-3 mb-4">
+                            </td>
 
-                        <div class="col-md">
-                            <small class="text-muted d-block">
-                                Task Title
-                            </small>
+                            <td>
+                                {{ \Carbon\Carbon::parse($submission->submitted_at)->format('d M Y h:i A') }}
+                            </td>
 
-                            <strong>
-                                Build Task Listing API
-                            </strong>
-                        </div>
+                            <td>
 
-                        <div class="col-md">
+                                @if($submission->task->status == 'approved')
 
-                            <small class="text-muted d-block">
-                                Priority
-                            </small>
+                                <span class="badge bg-success">
+                                    Approved
+                                </span>
 
-                            <span class="badge bg-danger">
-                                High
-                            </span>
+                                @elseif($submission->task->status == 'rejected')
 
-                        </div>
+                                <span class="badge bg-danger">
+                                    Rejected
+                                </span>
 
-                        <div class="col-md">
+                                @elseif($submission->task->status == 'submitted')
 
-                            <small class="text-muted d-block">
-                                Deadline
-                            </small>
+                                <span class="badge bg-warning text-dark">
+                                    Under Review
+                                </span>
 
-                            <strong>
-                                May 30, 2025
-                            </strong>
+                                @else
 
-                        </div>
+                                <span class="badge bg-secondary">
+                                    {{ ucfirst($submission->task->status) }}
+                                </span>
 
-                        <div class="col-md">
+                                @endif
 
-                            <small class="text-muted d-block">
-                                Current Status
-                            </small>
+                            </td>
 
-                            <span class="badge bg-danger">
-                                Rejected
-                            </span>
+                            <td>
 
-                        </div>
+                                @if(
+                                $submission->task->status == 'rejected' &&
+                                $submission->task->latestReview
+                                )
 
-                        <div class="col-md">
+                                <span class="text-danger">
 
-                            <small class="text-muted d-block">
-                                Assigned Date
-                            </small>
+                                    {{ $submission->task->latestReview->rejection_reason }}
 
-                            <strong>
-                                May 20, 2025
-                            </strong>
+                                </span>
 
-                        </div>
+                                @else
 
-                    </div>
+                                N/A
 
-                    <p class="text-muted">
+                                @endif
 
-                        Build a RESTful API to fetch and manage tasks with pagination,
-                        filtering, and sorting. The API should include proper
-                        authentication, request validation, and standardized error responses.
+                            </td>
 
-                    </p>
+                            <td>
 
-                    <a href="#" class="text-decoration-none">
+                                <a href="{{ route('submissions.show',$submission->id) }}"
+                                    class="btn btn-primary btn-sm">
 
-                        <i class="bi bi-paperclip me-2"></i>
+                                    View Detail
 
-                        task-requirements.pdf
+                                </a>
 
-                    </a>
+                            </td>
 
-                </div>
+                        </tr>
 
-            </div>
+                        @empty
 
-            <!-- Submission Form -->
-            <div class="card shadow-sm">
+                        <tr>
 
-                <div class="card-body">
+                            <td colspan="7" class="text-center">
 
-                    <h4 class="mb-4">
-                        Submission Form
-                    </h4>
+                                No submissions found.
 
-                    <form action="{{ route('submissions.store') }}"
-                        method="POST"
-                        enctype="multipart/form-data">
+                            </td>
 
-                        @csrf
+                        </tr>
 
-                        <!-- Note -->
-                        <div class="mb-4">
+                        @endforelse
 
-                            <label class="form-label fw-semibold">
+                    </tbody>
 
-                                Submission Note
-                                <span class="text-danger">*</span>
+                </table>
 
-                            </label>
-
-                            <textarea name="submission_note"
-                                rows="5"
-                                class="form-control"
-                                placeholder="Write your submission note here...">{{ old('submission_note') }}</textarea>
-
-                            @error('submission_note')
-                            <small class="text-danger">
-                                {{ $message }}
-                            </small>
-                            @enderror
-
-                        </div>
-
-                        <!-- File Upload -->
-                        <div class="mb-4">
-
-                            <label class="form-label fw-semibold">
-
-                                Submission File
-                                <span class="text-danger">*</span>
-
-                            </label>
-
-                            <input type="file"
-                                name="submission_file"
-                                class="form-control">
-
-                            <small class="text-muted">
-
-                                Allowed file types:
-                                pdf, doc, docx, zip, png, jpg
-
-                            </small>
-
-                            @error('submission_file')
-                            <div class="text-danger">
-                                {{ $message }}
-                            </div>
-                            @enderror
-
-                        </div>
-
-                        <!-- Existing File -->
-                        <div class="border rounded p-3 mb-4">
-
-                            <div class="d-flex justify-content-between align-items-center">
-
-                                <div class="d-flex align-items-center">
-
-                                    <i class="bi bi-file-earmark-zip fs-2 me-3"></i>
-
-                                    <div>
-
-                                        <div class="fw-semibold">
-                                            task-listing-api-submission.zip
-                                        </div>
-
-                                        <small class="text-muted">
-                                            2.45 MB
-                                        </small>
-
-                                    </div>
-
-                                </div>
-
-                                <button type="button"
-                                    class="btn btn-outline-danger btn-sm">
-
-                                    <i class="bi bi-trash"></i>
-
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                        <p class="text-muted small">
-
-                            Submitted date will be saved automatically when you submit.
-
-                        </p>
-
-                        <!-- Buttons -->
-                        <div class="d-flex justify-content-end gap-2">
-
-                            <a href="{{ route('tasks.view', $task->id) }}"
-                                class="btn btn-outline-secondary">
-
-                                Cancel
-
-                            </a>
-
-                            <button type="submit"
-                                class="btn btn-primary">
-
-                                <i class="bi bi-send me-2"></i>
-
-                                Submit Task
-
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- Right Sidebar -->
-        <div class="col-lg-3">
-
-            <div class="card shadow-sm">
-
-                <div class="card-body">
-
-                    <h4 class="mb-4">
-                        Submission Rules
-                    </h4>
-
-                    <ul class="list-group list-group-flush">
-
-                        <li class="list-group-item">
-                            Task must belong to the logged-in intern
-                        </li>
-
-                        <li class="list-group-item">
-                            Submission note is required
-                        </li>
-
-                        <li class="list-group-item">
-                            Submission file is required
-                        </li>
-
-                        <li class="list-group-item">
-                            Allowed formats:
-                            pdf, doc, docx, zip, png, jpg
-                        </li>
-
-                        <li class="list-group-item">
-                            After approval, the task becomes read-only
-                        </li>
-
-                    </ul>
-
-                    <div class="alert alert-primary mt-4 mb-0">
-
-                        <i class="bi bi-info-circle-fill me-2"></i>
-
-                        Make sure your submission meets all the
-                        requirements before submitting for review.
-
-                    </div>
-
-                </div>
+                {{ $submissions->links() }}
 
             </div>
 
         </div>
 
     </div>
-
-    <!-- Footer -->
-    <div class="text-center text-muted mt-4">
-
-        © 2025 Internship Task Tracker. All rights reserved.
-
-    </div>
-
-</div>
 
 </x-layout>

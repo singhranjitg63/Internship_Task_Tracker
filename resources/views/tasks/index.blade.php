@@ -142,7 +142,7 @@
                             <td>{{ ucfirst($task->priority) }}</td>
                             <td>{{ $task->deadline }}</td>
                             <td>{{ ucfirst($task->status) }}</td>
-                            <td>0</td>
+                            <td></td>
                             <td class="d-flex gap-1 flex-wrap">
                                 <a href="{{ route('tasks.view', $task->id) }}"
                                     class="btn btn-sm btn-outline-info">

@@ -207,7 +207,7 @@
 
                             <td>
 
-                                {{ $submission->rejection_reason ?? 'N/A' }}
+                                 {{ $submission->task->latestReview->rejection_reason ?? 'N/A'}}
 
                             </td>
 

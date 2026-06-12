@@ -73,4 +73,8 @@ class User extends Authenticatable
     {
        return $this->role->role_name == 'Team Lead';
     }
+    public function isIntern()
+    {
+       return $this->role->role_name == 'Intern';
+    }
 }

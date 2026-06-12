@@ -11,15 +11,24 @@ class TaskCommentController extends Controller
 {
     public function index(Task $task)
     {
-        $comments = TaskComment::with(['user.role'])
-            ->where('task_id', $task->id)
+        // Only assigned intern or team lead can view
+
+        if (
+            $task->user_id != Auth::id()
+            && Auth::user()->role->role_name != 'Team Lead'
+        ) {
+            abort(403);
+        }
+
+        $comments = $task->comments()
+            ->with('user.role')
             ->latest()
             ->get();
 
-        return view('comments.index', compact(
-            'task',
-            'comments'
-        ));
+        return view(
+            'comments.index',
+            compact('task', 'comments')
+        );
     }
 
     public function store(Request $request, Task $task)
@@ -36,6 +45,9 @@ class TaskCommentController extends Controller
 
         return redirect()
             ->route('comments.index', $task->id)
-            ->with('success', 'Comment added successfully.');
+            ->with(
+                'success',
+                'Comment added successfully.'
+            );
     }
 }

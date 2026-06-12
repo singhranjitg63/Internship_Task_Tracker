@@ -135,7 +135,7 @@
                 <tr>
     <th width="200">Submission Note</th>
     <td>
-        {{ $task->submission->note ?? 'No submission note available.' }}
+        {{ $task->latestSubmission->note ?? 'No submission note available.' }}
     </td>
 </tr>
 
@@ -143,8 +143,7 @@
     <th>Submission File</th>
     <td>
 
-        @if($task->submission && $task->submission->file)
-
+        @if($task->latestSubmission && $task->latestSubmission->file)
             <div class="border rounded p-3 d-flex justify-content-between align-items-center">
 
                 <div class="d-flex align-items-center gap-3">
@@ -153,13 +152,13 @@
 
                     <div>
                         <div class="fw-semibold">
-                            {{ $task->submission->file }}
+                            {{ $task->latestSubmission->file }}
                         </div>
                     </div>
 
                 </div>
 
-                <a href="{{ asset('uploads/submissions/'.$task->submission->file) }}"
+                <a href="asset('uploads/submissions/'.$task->latestSubmission->file)"
                     target="_blank"
                     class="btn btn-outline-primary">
 
@@ -184,7 +183,7 @@
                 <tr>
     <th>Submitted Date</th>
     <td>
-        {{ optional($task->submission)->created_at?->format('d M Y, h:i A') }}
+        {{ optional($task->latestSubmission)->created_at?->format('d M Y, h:i A') }}
     </td>
 </tr>
                 <tr>
@@ -280,23 +279,19 @@
                 </div>
 
                 <!-- Rejection Reason -->
-                <div class="mb-4">
+                <div class="mb-4 d-none" id="rejectionBox">
 
-                    <label class="form-label fw-semibold">
-                        Rejection Reason
-                        <span class="text-danger">*</span>
-                    </label>
+    <label class="form-label fw-semibold">
+        Rejection Reason
+        <span class="text-danger">*</span>
+    </label>
 
-                    <textarea class="form-control"
-                        rows="4"
-                        name="rejection_reason"
-                        placeholder="Enter reason for rejection..."></textarea>
+    <textarea
+        class="form-control"
+        rows="4"
+        name="rejection_reason"></textarea>
 
-                    <small class="text-danger">
-                        Rejection reason is required when rejecting the task.
-                    </small>
-
-                </div>
+</div>
 
                 <!-- Buttons -->
                 <div class="d-flex justify-content-end gap-3">

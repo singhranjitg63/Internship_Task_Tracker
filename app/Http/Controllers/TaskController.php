@@ -7,11 +7,16 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\TaskReview;
 
 class TaskController extends Controller
 {
     public function index(Request $request)
     {
+
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
         $query = Task::with('intern');
 
         if ($request->status) {
@@ -36,6 +41,9 @@ class TaskController extends Controller
 
     public function create()
     {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
         $interns = User::whereHas('role', function ($q) {
 
             $q->where('role_name', 'Intern');
@@ -99,6 +107,9 @@ class TaskController extends Controller
 
     public function edit($id)
     {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
         $task = Task::findOrFail($id);
 
         $interns = User::whereHas('role', function ($q) {
@@ -170,40 +181,67 @@ class TaskController extends Controller
 
     public function viewTask($id)
     {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
         $task = Task::with(['intern.profile'])->findOrFail($id);
         return view('tasks.viewTask', compact('task'));
     }
 
-    public function review($id)
-    {
-        $task = Task::with(['intern.profile'])
-            ->findOrFail($id);
+   public function review($id)
+{
+    $task = Task::with([
+        'intern.profile',
+        'latestSubmission',
+        'latestReview'
+    ])->findOrFail($id);
 
-        return view('tasks.review', compact('task'));
+    if ($task->status !== 'submitted') {
+        return redirect()
+            ->back()
+            ->with('error', 'Only submitted tasks can be reviewed.');
     }
+
+    return view('tasks.review', compact('task'));
+}
 
     public function submitReview(Request $request, $id)
-    {
-        $request->validate([
-            'status' => 'required|in:approved,rejected',
-            'review_comment' => 'nullable|string',
-            'rejection_reason' => 'required_if:status,rejected'
-        ]);
+{
+    $request->validate([
+        'status' => 'required|in:approved,rejected',
+        'review_comment' => 'nullable|string',
+        'rejection_reason' => 'required_if:status,rejected'
+    ]);
 
-        $task = Task::findOrFail($id);
+    $task = Task::findOrFail($id);
 
-        $task->status = $request->status;
-        $task->review_comment = $request->review_comment;
-        $task->rejection_reason = $request->rejection_reason;
-        $task->save();
-
-        return redirect()
-            ->route('tasks.view', $task->id)
-            ->with('success', 'Task reviewed successfully.');
+    if ($task->status !== 'submitted') {
+        return back()->with('error', 'Task already reviewed.');
     }
+
+    TaskReview::create([
+        'task_id' => $task->id,
+        'reviewer_id' => Auth::id(),
+        'status' => $request->status,
+        'review_comment' => $request->review_comment,
+        'rejection_reason' => $request->rejection_reason,
+        'reviewed_at' => now()
+    ]);
+
+    $task->update([
+        'status' => $request->status
+    ]);
+
+    return redirect()
+        ->route('tasks.view', $task->id)
+        ->with('success', 'Task reviewed successfully.');
+}
 
     public function myTasks()
     {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
         $tasks = Task::with('submissions')
             ->where('user_id', Auth::id())
             ->latest()
@@ -211,17 +249,32 @@ class TaskController extends Controller
 
         return view('myTask.index', compact('tasks'));
     }
-    public function showMyTask($id)
-    {
-        $task = Task::with([
-            'intern',
-            'submissions',
-            'comments.user'
-        ])->findOrFail($id);
 
-        return view(
-            'myTask.show',
-            compact('task')
-        );
+  public function showMyTask($id)
+{
+    $task = Task::with([
+        'intern',
+        'submissions',
+        'comments.user',
+        'latestReview'
+    ])->findOrFail($id);
+
+    return view('myTask.show', compact('task'));
+}
+
+
+
+    public function startTask(Task $task)
+    {
+        // Only change status if task is pending
+        if ($task->status === 'pending') {
+
+            $task->update([
+                'status' => 'in_progress'
+            ]);
+        }
+
+        return redirect()
+            ->route('tasks.myTasks', $task->id);
     }
 }

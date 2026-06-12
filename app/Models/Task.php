@@ -36,6 +36,13 @@ class Task extends Model
     {
         return $this->hasMany(TaskComment::class);
     }
-  
+    public function reviews()
+    {
+        return $this->hasMany(TaskReview::class);
+    }
 
+    public function latestReview()
+    {
+        return $this->hasOne(TaskReview::class)->latestOfMany();
+    }
 }

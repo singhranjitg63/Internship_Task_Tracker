@@ -21,16 +21,11 @@ Route::get('/login', [AuthController::class, 'showLogin'])
 Route::post('/login', [AuthController::class, 'login'])
     ->name('login.submit');
 
-Route::middleware('auth')->group(function () {
-
-    Route::get('/interns', function () {
-        return view('index');
-    })->name('internsListing');
-
-});
+Route::get('/logout', [AuthController::class, 'logout'])
+    ->name('logout');
 
 Route::prefix('interns')
-    
+    ->middleware('auth')
     ->controller(UserController::class)
     ->group(function () {
         Route::get('/', 'index')->name('internsListing');
@@ -44,6 +39,7 @@ Route::prefix('interns')
 
 
 Route::prefix('tasks')
+    ->middleware('auth')
     ->controller(TaskController::class)
     ->group(function () {
         Route::get('/', 'index')->name('tasks.index');
@@ -64,59 +60,36 @@ Route::prefix('tasks')
     
 
 Route::prefix('submissions')
+    ->middleware('auth')
     ->controller(TaskSubmissionController::class)
     ->group(function () {
-        Route::get('/', 'index')
-            ->name('submissions.index');
-        // Show submit task form
-        Route::get('/create/{task}', 'create')
-            ->name('submissions.create');
-
-        // Store submission
-        Route::post('/store/{task}', 'store')
-            ->name('submissions.store');
-
-        // View submission details
-        Route::get('/view/{submission}', 'show')
-            ->name('submissions.show');
+        Route::get('/', 'index')->name('submissions.index');
+        Route::get('/create/{task}', 'create')->name('submissions.create');
+        Route::post('/store/{task}', 'store')->name('submissions.store');
+        Route::get('/view/{submission}', 'show')->name('submissions.show');
     });
 
+    Route::get(
+    '/tasks/{task}/start',
+    [TaskController::class, 'startTask']
+)->name('tasks.start');
 
-Route::get('/logout', function (Request $request) {
 
-    Auth::logout();
-
-    $request->session()->invalidate();
-
-    $request->session()->regenerateToken();
-
-    return redirect('/login');
-
-})->name('logout');
 
 //profile route 
-Route::middleware('auth')
-    ->prefix('profile')
+Route::prefix('profile')
+    ->middleware('auth')
     ->name('profile.')
     ->group(function () {
-
-        Route::get('/', [UserController::class, 'profile'])
-            ->name('index');
-
-        Route::put('/update', [UserController::class, 'updateProfile'])
-            ->name('update');
-
-        Route::put('/password', [UserController::class, 'changePassword'])
-            ->name('password');
+        Route::get('/', [UserController::class, 'profile'])->name('index');
+        Route::put('/update', [UserController::class, 'updateProfile'])->name('update');
+        Route::put('/password', [UserController::class, 'changePassword'])->name('password');
     });
 
 Route::prefix('comments')
+    ->middleware('auth')
     ->controller(TaskCommentController::class)
     ->group(function () {
-
-        Route::get('/{task}', 'index')
-            ->name('comments.index');
-
-        Route::post('/store/{task}', 'store')
-            ->name('comments.store');
+        Route::get('/{task}', 'index')->name('comments.index');
+        Route::post('/store/{task}', 'store')->name('comments.store');
     });

@@ -55,7 +55,7 @@
                     Dashboard
 
                 </a>
-
+                @if(!auth()->user()->isIntern())
                 <a href="{{ route('internsListing') }}"
                     class="btn btn-dark text-start">
 
@@ -64,7 +64,9 @@
                     Interns
 
                 </a>
+                @endif
 
+                @if(!auth()->user()->isIntern())
                 <a href="{{ route('tasks.index') }}"
                     class="btn btn-dark text-start">
 
@@ -73,6 +75,8 @@
                     Tasks
 
                 </a>
+                @endif
+
                 @if(!auth()->user()->isTeamLead())
                 <a href="{{ route('tasks.myTasks') }}"
                     class="btn btn-dark text-start">
@@ -84,6 +88,7 @@
                 </a>
                 @endif
 
+                @if(!auth()->user()->isTeamLead())
                 <a href="{{ route('submissions.index') }}"
                     class="btn btn-dark text-start">
 
@@ -92,6 +97,7 @@
                     Submissions
 
                 </a>
+                @endif
 
                 <a href=""
                     class="btn btn-dark text-start">
@@ -158,10 +164,11 @@
                             IU
 
                         </div>
-
+                        <a href="{{ route('profile.index') }}">
                         <span class="fw-semibold">
                             Intern User
                         </span>
+                        </a>
 
                     </div>
 
@@ -202,6 +209,23 @@
         toastr.success("{{session('success')}}");
     </script>
     @endif
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    const approve = document.getElementById('approve');
+    const reject = document.getElementById('reject');
+    const box = document.getElementById('rejectionBox');
+
+    approve.addEventListener('change', function() {
+        box.classList.add('d-none');
+    });
+
+    reject.addEventListener('change', function() {
+        box.classList.remove('d-none');
+    });
+
+});
+</script>
 </body>
 
 </html>

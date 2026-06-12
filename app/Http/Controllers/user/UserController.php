@@ -16,6 +16,9 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
+        // if(!Auth::check()){
+        //     return redirect()->route('login');
+        // }
         $query = User::with(['profile', 'role'])
             ->withCount('tasks');
 
@@ -38,11 +41,15 @@ class UserController extends Controller
 
         return view('interns.index', compact('interns'));
     }
+
     /**
      * Show add form.
      */
     public function create()
     {
+        // if(!Auth::check()){
+        //     return redirect()->route('login');
+        // }
         return view('interns.create');
     }
 
@@ -68,7 +75,7 @@ class UserController extends Controller
         DB::transaction(function () use ($request) {
 
             $imageName = null;
-
+              
             if ($request->hasFile('image')) {
 
                 $imageName = time() . '.' .
@@ -119,6 +126,9 @@ class UserController extends Controller
      */
     public function edit($id)
     {
+        // if(!Auth::check()){
+        //     return redirect()->route('login');
+        // }
         $intern = User::with('profile')->findOrFail($id);
 
         return view('interns.edit', compact('intern'));
@@ -200,6 +210,9 @@ class UserController extends Controller
             ->route('internsListing')
             ->with('success', 'Intern deleted successfully.');
     }
+
+
+
     public function viewIntern($id)
     {
         $intern = User::with(['profile', 'tasks'])->findOrFail($id);
@@ -239,8 +252,13 @@ class UserController extends Controller
             )
         );
     }
+
+
     public function profile()
     {
+        // if(!Auth::check()){
+        //     return redirect()->route('login');
+        // }
         $user = User::with([
             'profile',
             'role'
@@ -302,6 +320,8 @@ class UserController extends Controller
         return back()
             ->with('success', 'Profile updated successfully.');
     }
+
+
     public function changePassword(Request $request)
     {
         $request->validate([
