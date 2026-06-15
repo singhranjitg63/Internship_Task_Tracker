@@ -67,8 +67,23 @@
                             <tr>
                                 <th>Assigned Intern</th>
                                 <td>
-                                    <i class="bi bi-person me-1"></i>
-                                    {{ $task->intern->name ?? 'N/A' }}
+                                    <div class="d-flex align-items-center gap-3">
+                                        @if($task->intern && $task->intern->profile && $task->intern->profile->image)
+                                        <img src="{{ asset('uploads/interns/'.$task->intern->profile->image) }}"
+                                            alt="{{ $task->intern->name }}" width="50" height="50" class="rounded-circle border object-fit-cover">
+                                        @else
+                                        <img src="https://ui-avatars.com/api/?name={{ urlencode($task->intern->name ?? 'Intern') }}&background=random"
+                                            alt="{{ $task->intern->name }}" width="50" height="50" class="rounded-circle border">
+                                        @endif
+                                        <div>
+                                            <div class="fw-semibold">
+                                                {{ $task->intern->name ?? 'N/A' }}
+                                            </div>
+                                            <small class="text-muted">
+                                                Intern
+                                            </small>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
 
@@ -104,12 +119,12 @@
                                 <th>Status</th>
                                 <td>
                                     <span class="badge
-@if($task->status == 'pending') bg-warning text-dark
-@elseif($task->status == 'in_progress') bg-primary
-@elseif($task->status == 'submitted') bg-info
-@elseif($task->status == 'approved') bg-success
-@elseif($task->status == 'rejected') bg-danger
-@endif">
+                                        @if($task->status == 'pending') bg-warning text-dark
+                                        @elseif($task->status == 'in_progress') bg-primary
+                                        @elseif($task->status == 'submitted') bg-info
+                                        @elseif($task->status == 'approved') bg-success
+                                        @elseif($task->status == 'rejected') bg-danger
+                                        @endif">
                                         {{ ucfirst(str_replace('_',' ',$task->status)) }}
                                     </span>
                                 </td>
@@ -119,23 +134,14 @@
                                 <th>Attachment</th>
                                 <td>
                                     @if($task->attachment)
-
-                                    <a href="{{ asset('uploads/tasks/' . $task->attachment) }}"
-                                        target="_blank"
-                                        class="btn btn-sm btn-outline-secondary">
-
+                                    <a href="{{ asset('uploads/tasks/' . $task->attachment) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
                                         <i class="bi bi-paperclip"></i>
-
                                         {{ $task->attachment }}
-
                                     </a>
-
                                     @else
-
                                     <span class="text-muted">
                                         No Attachment
                                     </span>
-
                                     @endif
                                 </td>
                             </tr>
@@ -171,57 +177,72 @@
                             <i class="bi bi-upload me-2"></i>
                             Submission
                         </h5>
-
+                        @if($task->latestSubmission)
                         <span class="badge bg-success">
                             Submission Received
                         </span>
-
+                        @else
+                        <span class="badge bg-secondary">
+                            No Submission
+                        </span>
+                        @endif
                     </div>
 
                     <div class="card-body">
-
+                        @if($task->latestSubmission)
                         <div class="mb-4">
-
                             <label class="fw-semibold">
                                 Submission Note
                             </label>
-
                             <p class="mt-2 mb-0">
-                                I have integrated the Task Module with backend APIs.
-                                CRUD operations are working properly with validation
-                                and authentication handling.
+                                {{ $task->latestSubmission->submission_note }}
                             </p>
-
                         </div>
-
                         <hr>
 
                         <div class="mb-3">
-
                             <strong>Submission File</strong>
-
                             <div class="mt-2">
-                                <a href="#"
+
+                                @if($task->latestSubmission->submission_file)
+                                <a href="{{ asset('uploads/submissions/'.$task->latestSubmission->submission_file) }}"
+                                    target="_blank"
                                     class="btn btn-outline-secondary btn-sm">
-
-                                    <i class="bi bi-file-earmark-zip me-2"></i>
-
-                                    api-integration-submission.zip
-
+                                    <i class="bi bi-file-earmark me-2"></i>
+                                    {{ $task->latestSubmission->submission_file }}
                                 </a>
+                                @else
+                                <span class="text-muted">
+                                    No File Uploaded
+                                </span>
+                                @endif
+
                             </div>
 
                         </div>
 
                         <div class="mb-3">
                             <strong>Submitted Date:</strong>
-                            May 26, 2025, 04:15 PM
+                            {{ \Carbon\Carbon::parse($task->latestSubmission->submitted_at)->format('d M Y h:i A') }}
                         </div>
 
                         <div>
+
                             <strong>Intern Name:</strong>
-                            Rahul Sharma
+
+                            {{ $task->intern->name }}
+
                         </div>
+
+                        @else
+
+                        <div class="alert alert-warning mb-0">
+
+                            No submission received yet.
+
+                        </div>
+
+                        @endif
 
                     </div>
 

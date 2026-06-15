@@ -48,13 +48,13 @@
 
             <div class="nav flex-column gap-2">
 
-                <a href="{{ route('dashbosrd')}}" class="btn btn-dark text-start">
+               <a href="{{ route('dashboard') }}"
+    class="btn btn-dark text-start">
 
-                    <i class="bi bi-house-fill me-2"></i>
+    <i class="bi bi-house-fill me-2"></i>
 
-                    Dashboard
-
-                </a>
+    Dashboard
+</a>
                 @if(!auth()->user()->isIntern())
                 <a href="{{ route('internsListing') }}"
                     class="btn btn-dark text-start">
@@ -97,6 +97,19 @@
                     Submissions
 
                 </a>
+                @endif
+
+                @if(!auth()->user()->isIntern())
+
+                <a href="{{ route('reports.index') }}"
+                    class="btn btn-dark text-start">
+
+                    <i class="bi bi-graph-up me-2"></i>
+
+                    Reports
+
+                </a>
+
                 @endif
 
                 <a href=""
@@ -165,9 +178,9 @@
 
                         </div>
                         <a href="{{ route('profile.index') }}">
-                        <span class="fw-semibold">
-                            Intern User
-                        </span>
+                            <span class="fw-semibold">
+                                Intern User
+                            </span>
                         </a>
 
                     </div>
@@ -210,22 +223,22 @@
     </script>
     @endif
     <script>
-document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function() {
 
-    const approve = document.getElementById('approve');
-    const reject = document.getElementById('reject');
-    const box = document.getElementById('rejectionBox');
+            const approve = document.getElementById('approve');
+            const reject = document.getElementById('reject');
+            const box = document.getElementById('rejectionBox');
 
-    approve.addEventListener('change', function() {
-        box.classList.add('d-none');
-    });
+            approve.addEventListener('change', function() {
+                box.classList.add('d-none');
+            });
 
-    reject.addEventListener('change', function() {
-        box.classList.remove('d-none');
-    });
+            reject.addEventListener('change', function() {
+                box.classList.remove('d-none');
+            });
 
-});
-</script>
+        });
+    </script>
 </body>
 
 </html>

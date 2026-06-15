@@ -7,35 +7,27 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function showLogin()
-    {
-        return view('auth.login');
-    }
+ public function login(Request $request)
+{
+    $credentials = $request->validate([
+        'email'    => 'required|email',
+        'password' => 'required',
+    ]);
 
-    public function login(Request $request)
-    {
-        $credentials = $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required',
-        ]);
+  if (Auth::attempt($credentials, $request->remember)) {
 
-        if (Auth::attempt(
-            $credentials,
-            $request->remember
-        )) {
+    $request->session()->regenerate();
 
-            $request->session()->regenerate();
+    return redirect()
+        ->route('dashboard');
+}
 
-            return redirect()
-                ->route('internsListing');
-        }
-
-        return back()
-            ->withErrors([
-                'email' => 'Invalid email or password.'
-            ])
-            ->withInput();
-    }
+    return back()
+        ->withErrors([
+            'email' => 'Invalid email or password.'
+        ])
+        ->withInput();
+}
 
     
     public function logout(Request $request){

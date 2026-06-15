@@ -5,25 +5,29 @@ use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskSubmissionController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\TaskCommentController;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\DashboardController;
 
 
-Route::get('/', function () {
-    return view('dashbosrd');
-})->name('dashbosrd');
 
 
-Route::get('/login', [AuthController::class, 'showLogin'])
-    ->name('login');
+Route::middleware('auth')
+    ->get('/dashboard', [DashboardController::class, 'index'])
+    ->name('dashboard');
+    
+Route::middleware('guest')->group(function () {
 
-Route::post('/login', [AuthController::class, 'login'])
-    ->name('login.submit');
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
+
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.submit');
+});
 
 Route::get('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
+//interns route
 Route::prefix('interns')
     ->middleware('auth')
     ->controller(UserController::class)
@@ -37,7 +41,7 @@ Route::prefix('interns')
         Route::get('/view/{id}', 'viewIntern')->name('interns.view');
     });
 
-
+//tasks route 
 Route::prefix('tasks')
     ->middleware('auth')
     ->controller(TaskController::class)
@@ -51,14 +55,12 @@ Route::prefix('tasks')
         Route::get('/view/{id}', 'viewTask')->name('tasks.view');
         Route::get('/review/{id}', 'review')->name('tasks.review');
         Route::post('/review/{id}', 'submitReview')->name('tasks.review.submit');
-    });
-    Route::get('/my-tasks', [TaskController::class, 'myTasks'])
-    ->name('tasks.myTasks');
-    Route::get('/my-tasks/{id}', [TaskController::class, 'showMyTask'])
-            ->name('showMyTask');
+        Route::get('/{task}/start', 'startTask')->name('tasks.start');
+        Route::get('/my-tasks', 'myTasks')->name('tasks.myTasks');
+        Route::get('/my-tasks/{id}', 'showMyTask')->name('showMyTask');
+});
     
-    
-
+//submission route  
 Route::prefix('submissions')
     ->middleware('auth')
     ->controller(TaskSubmissionController::class)
@@ -69,27 +71,32 @@ Route::prefix('submissions')
         Route::get('/view/{submission}', 'show')->name('submissions.show');
     });
 
-    Route::get(
-    '/tasks/{task}/start',
-    [TaskController::class, 'startTask']
-)->name('tasks.start');
-
-
 
 //profile route 
 Route::prefix('profile')
     ->middleware('auth')
+    ->controller(UserController::class,)
     ->name('profile.')
     ->group(function () {
-        Route::get('/', [UserController::class, 'profile'])->name('index');
-        Route::put('/update', [UserController::class, 'updateProfile'])->name('update');
-        Route::put('/password', [UserController::class, 'changePassword'])->name('password');
+        Route::get('/', 'profile')->name('index');
+        Route::put('/update',  'updateProfile')->name('update');
+        Route::put('/password',  'changePassword')->name('password');
     });
 
-Route::prefix('comments')
-    ->middleware('auth')
-    ->controller(TaskCommentController::class)
+// Route::prefix('comments')
+//     ->middleware('auth')
+//     ->controller(TaskCommentController::class)
+//     ->group(function () {
+//         Route::get('/{task}', 'index')->name('comments.index');
+//         Route::post('/store/{task}', 'store')->name('comments.store');
+//     });
+
+
+
+Route::prefix('reports')
+    ->name('reports.')
+    ->controller(ReportController::class)
     ->group(function () {
-        Route::get('/{task}', 'index')->name('comments.index');
-        Route::post('/store/{task}', 'store')->name('comments.store');
+        Route::get('/', 'index')->name('index');
     });
+
