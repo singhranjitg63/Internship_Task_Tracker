@@ -9,23 +9,16 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
 
 
-
-
-Route::middleware('auth')
-    ->get('/dashboard', [DashboardController::class, 'index'])
-    ->name('dashboard');
+Route::middleware('auth')->get('/', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
     
-Route::middleware('guest')->group(function () {
-
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
-
-    Route::post('/login', [AuthController::class, 'login'])
-        ->name('login.submit');
+Route::middleware('guest')
+    ->controller(AuthController::class)
+    ->group(function () {
+        Route::get('/login', 'showLogin')->name('login');
+        Route::post('/login', 'login')->name('login.submit');
 });
 
-Route::get('/logout', [AuthController::class, 'logout'])
-    ->name('logout');
 
 //interns route
 Route::prefix('interns')
@@ -39,7 +32,7 @@ Route::prefix('interns')
         Route::put('/update/{id}', 'update')->name('interns.update');
         Route::delete('/delete/{id}', 'destroy')->name('interns.delete');
         Route::get('/view/{id}', 'viewIntern')->name('interns.view');
-    });
+});
 
 //tasks route 
 Route::prefix('tasks')
@@ -71,7 +64,6 @@ Route::prefix('submissions')
         Route::get('/view/{submission}', 'show')->name('submissions.show');
     });
 
-
 //profile route 
 Route::prefix('profile')
     ->middleware('auth')
@@ -83,16 +75,7 @@ Route::prefix('profile')
         Route::put('/password',  'changePassword')->name('password');
     });
 
-// Route::prefix('comments')
-//     ->middleware('auth')
-//     ->controller(TaskCommentController::class)
-//     ->group(function () {
-//         Route::get('/{task}', 'index')->name('comments.index');
-//         Route::post('/store/{task}', 'store')->name('comments.store');
-//     });
-
-
-
+//reports route
 Route::prefix('reports')
     ->name('reports.')
     ->controller(ReportController::class)

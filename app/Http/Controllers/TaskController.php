@@ -5,63 +5,65 @@ namespace App\Http\Controllers;
 use App\Models\Task;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\TaskReview;
+use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
+use App\Http\Requests\ReviewTaskRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\TaskReview;
 
 class TaskController extends Controller
 {
-   public function index(Request $request)
-{
-    if (!Auth::check()) {
-        return redirect()->route('login');
+    public function index(Request $request)
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        $query = Task::with(['intern.profile']);
+
+        // Search Title
+        if ($request->filled('search')) {
+            $query->where('title', 'like', '%' . $request->search . '%');
+        }
+
+        // Status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Priority
+        if ($request->filled('priority')) {
+            $query->where('priority', $request->priority);
+        }
+
+        // Intern
+        if ($request->filled('intern')) {
+            $query->where('user_id', $request->intern);
+        }
+
+        // Deadline
+        if ($request->filled('deadline')) {
+            $query->whereDate('deadline', $request->deadline);
+        }
+
+        // Overdue
+        if ($request->has('overdue')) {
+            $query->whereDate('deadline', '<', now())
+                ->whereNotIn('status', ['approved']);
+        }
+
+        $tasks = $query->latest()->paginate(10)->withQueryString();
+
+        $interns = User::whereHas('role', function ($q) {
+            $q->where('role_name', 'Intern');
+        })->get();
+
+        return view('tasks.index', compact(
+            'tasks',
+            'interns'
+        ));
     }
-
-    $query = Task::with(['intern.profile']);
-
-    // Search Title
-    if ($request->filled('search')) {
-        $query->where('title', 'like', '%' . $request->search . '%');
-    }
-
-    // Status
-    if ($request->filled('status')) {
-        $query->where('status', $request->status);
-    }
-
-    // Priority
-    if ($request->filled('priority')) {
-        $query->where('priority', $request->priority);
-    }
-
-    // Intern
-    if ($request->filled('intern')) {
-        $query->where('user_id', $request->intern);
-    }
-
-    // Deadline
-    if ($request->filled('deadline')) {
-        $query->whereDate('deadline', $request->deadline);
-    }
-
-    // Overdue
-    if ($request->has('overdue')) {
-        $query->whereDate('deadline', '<', now())
-              ->whereNotIn('status', ['approved']);
-    }
-
-    $tasks = $query->latest()->paginate(10)
-                    ->withQueryString();
-
-    $interns = User::whereHas('role', function ($q) {
-        $q->where('role_name', 'Intern');
-    })->get();
-
-    return view('tasks.index', compact(
-        'tasks',
-        'interns'
-    ));
-}
 
     public function create()
     {
@@ -78,23 +80,8 @@ class TaskController extends Controller
         return view('tasks.create', compact('interns'));
     }
 
-    public function store(Request $request)
+    public function store(StoreTaskRequest $request)
     {
-        $request->validate([
-
-            'title' => 'required',
-
-            'description' => 'required',
-
-            'user_id' => 'required|exists:users,id',
-
-            'priority' => 'required',
-
-            'deadline' => 'required|date|after_or_equal:today',
-
-            'attachment' => 'nullable|mimes:pdf,doc,docx,png,jpg,jpeg',
-        ]);
-
         $fileName = null;
 
         if ($request->hasFile('attachment')) {
@@ -110,23 +97,15 @@ class TaskController extends Controller
         Task::create([
 
             'user_id' => $request->user_id,
-
             'title' => $request->title,
-
             'description' => $request->description,
-
             'priority' => $request->priority,
-
             'deadline' => $request->deadline,
-
             'status' => 'pending',
-
             'attachment' => $fileName,
         ]);
 
-        return redirect()
-            ->route('tasks.index')
-            ->with('success', 'Task Created Successfully');
+        return redirect()->route('tasks.index')->with('success', 'Task Created Successfully');
     }
 
     public function edit($id)
@@ -145,25 +124,13 @@ class TaskController extends Controller
         return view('tasks.edit', compact('task', 'interns'));
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateTaskRequest $request, $id)
     {
         $task = Task::findOrFail($id);
 
         if ($task->status === 'approved') {
-            return redirect()
-                ->back()
-                ->with('error', 'Approved task cannot be edited.');
+            return redirect()->back()->with('error', 'Approved task cannot be edited.');
         }
-
-        $request->validate([
-            'title'       => 'required|string|max:255',
-            'description' => 'required|string',
-            'user_id'     => 'required|exists:users,id',
-            'priority'    => 'required|in:low,medium,high',
-            'deadline'    => 'required|date|after_or_equal:today',
-            'status'      => 'required|in:pending,in_progress,submitted,approved,rejected',
-            'attachment'  => 'nullable|mimes:pdf,doc,docx,png,jpg,jpeg|max:2048',
-        ]);
 
         $attachment = $task->attachment;
 
@@ -188,9 +155,7 @@ class TaskController extends Controller
             'attachment'  => $attachment,
         ]);
 
-        return redirect()
-            ->route('tasks.index')
-            ->with('success', 'Task Updated Successfully');
+        return redirect()->route('tasks.index')->with('success', 'Task Updated Successfully');
     }
 
     public function destroy($id)
@@ -198,21 +163,19 @@ class TaskController extends Controller
         $task = Task::findOrFail($id);
         $task->delete();
 
-        return redirect()
-            ->route('tasks.index')
-            ->with('success', 'Intern deleted successfully.');
+        return redirect()->route('tasks.index')->with('success', 'Intern deleted successfully.');
     }
 
-   public function viewTask($id)
-{
-    $task = Task::with([
-        'intern.profile',
-        'latestSubmission',
-        'latestReview'
-    ])->findOrFail($id);
+    public function viewTask($id)
+    {
+        $task = Task::with([
+            'intern.profile',
+            'latestSubmission',
+            'latestReview'
+        ])->findOrFail($id);
 
-    return view('tasks.viewTask', compact('task'));
-}
+        return view('tasks.viewTask', compact('task'));
+    }
 
     public function review($id)
     {
@@ -223,22 +186,14 @@ class TaskController extends Controller
         ])->findOrFail($id);
 
         if ($task->status !== 'submitted') {
-            return redirect()
-                ->back()
-                ->with('error', 'Only submitted tasks can be reviewed.');
+            return redirect()->back()->with('error', 'Only submitted tasks can be reviewed.');
         }
 
         return view('tasks.review', compact('task'));
     }
 
-    public function submitReview(Request $request, $id)
+    public function submitReview(ReviewTaskRequest $request, $id)
     {
-        $request->validate([
-            'status' => 'required|in:approved,rejected',
-            'review_comment' => 'nullable|string',
-            'rejection_reason' => 'required_if:status,rejected'
-        ]);
-
         $task = Task::findOrFail($id);
 
         if ($task->status !== 'submitted') {
@@ -258,9 +213,7 @@ class TaskController extends Controller
             'status' => $request->status
         ]);
 
-        return redirect()
-            ->route('tasks.view', $task->id)
-            ->with('success', 'Task reviewed successfully.');
+        return redirect()->route('tasks.view', $task->id)->with('success', 'Task reviewed successfully.');
     }
 
     public function myTasks()
@@ -298,7 +251,6 @@ class TaskController extends Controller
             ]);
         }
 
-        return redirect()
-            ->route('tasks.myTasks', $task->id);
+        return redirect()->route('tasks.myTasks', $task->id);
     }
 }

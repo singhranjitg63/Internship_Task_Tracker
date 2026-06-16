@@ -39,108 +39,75 @@
                 <div class="bg-primary text-white rounded p-2">
                     <i class="bi bi-calendar-check fs-4"></i>
                 </div>
-
-                <h5 class="mb-0">
-                    Internship Task Tracker
-                </h5>
-
+                <h5 class="mb-0">Internship Task Tracker</h5>
             </div>
 
             <div class="nav flex-column gap-2">
+                <a href="{{ route('dashboard') }}"
+                    class="btn btn-dark text-start">
+                    <i class="bi bi-house-fill me-2"></i>
+                    Dashboard
+                </a>
 
-               <a href="{{ route('dashboard') }}"
-    class="btn btn-dark text-start">
-
-    <i class="bi bi-house-fill me-2"></i>
-
-    Dashboard
-</a>
                 @if(!auth()->user()->isIntern())
                 <a href="{{ route('internsListing') }}"
                     class="btn btn-dark text-start">
-
                     <i class="bi bi-people-fill me-2"></i>
-
                     Interns
-
                 </a>
                 @endif
 
                 @if(!auth()->user()->isIntern())
                 <a href="{{ route('tasks.index') }}"
                     class="btn btn-dark text-start">
-
                     <i class="bi bi-list-check me-2"></i>
-
                     Tasks
-
                 </a>
                 @endif
 
                 @if(!auth()->user()->isTeamLead())
                 <a href="{{ route('tasks.myTasks') }}"
                     class="btn btn-dark text-start">
-
                     <i class="bi bi-list-check me-2"></i>
-
                     My Tasks
-
                 </a>
                 @endif
 
-                @if(!auth()->user()->isTeamLead())
+               
                 <a href="{{ route('submissions.index') }}"
                     class="btn btn-dark text-start">
-
                     <i class="bi bi-file-earmark-text me-2"></i>
-
                     Submissions
-
                 </a>
-                @endif
+               
 
                 @if(!auth()->user()->isIntern())
-
                 <a href="{{ route('reports.index') }}"
                     class="btn btn-dark text-start">
-
                     <i class="bi bi-graph-up me-2"></i>
-
                     Reports
-
                 </a>
-
                 @endif
 
-                <a href=""
+                <a href="#"
                     class="btn btn-dark text-start">
-
                     <i class="bi bi-chat-left me-2"></i>
-
                     Comments
-
                 </a>
 
                 <a href="{{ route('profile.index') }}"
                     class="btn btn-dark text-start">
-
                     <i class="bi bi-person-circle me-2"></i>
-
                     Profile
-
                 </a>
 
                 <hr class="border-secondary">
 
                 <a href="{{ route('logout') }}"
                     class="btn btn-outline-light text-start">
-
                     <i class="bi bi-box-arrow-right me-2"></i>
-
                     Logout
-
                 </a>
-
             </div>
 
         </div>

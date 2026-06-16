@@ -6,20 +6,16 @@ use Illuminate\Http\Request;
 use App\Models\Task;
 use App\Models\TaskSubmission;
 use App\Models\TaskReview;
-use App\Models\User;
+
 
 class ReportController extends Controller
 {
     public function index(Request $request)
     {
         $logs = collect();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Task Created
-        |--------------------------------------------------------------------------
-        */
-
+         
+        //Task Created
+        
         $tasks = Task::with('intern')->get();
 
         foreach ($tasks as $task) {
@@ -34,12 +30,8 @@ class ReportController extends Controller
             ]);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Task Submitted
-        |--------------------------------------------------------------------------
-        */
-
+        //Task Submitted
+        
         $submissions = TaskSubmission::with([
             'user',
             'task'
@@ -57,11 +49,7 @@ class ReportController extends Controller
             ]);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Reviews
-        |--------------------------------------------------------------------------
-        */
+        // Reviews
 
         $reviews = TaskReview::with([
             'task',
@@ -80,12 +68,8 @@ class ReportController extends Controller
             ]);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Filters
-        |--------------------------------------------------------------------------
-        */
-
+        // Filters
+       
         if ($request->filled('search')) {
 
             $logs = $logs->filter(function ($log) use ($request) {

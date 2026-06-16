@@ -95,7 +95,7 @@
                         <a type="submit" class="btn btn-primary mt-3">
                             <i class="bi bi-funnel"></i>
                             Apply Filters
-</a>
+                        </a>
                     </div>
 
                 </div>
@@ -155,7 +155,7 @@
                                 <td>{{ ucfirst($task->priority) }}</td>
                                 <td>{{ $task->deadline }}</td>
                                 <td>{{ ucfirst($task->status) }}</td>
-                                <td></td>
+                                <td><i class="bi bi-paperclip text-primary "></i></td>
                                 <td class="d-flex gap-1 flex-wrap">
                                     <a href="{{ route('tasks.view', $task->id) }}"
                                         class="btn btn-sm btn-outline-info">

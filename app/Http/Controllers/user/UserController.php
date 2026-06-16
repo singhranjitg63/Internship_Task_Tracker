@@ -7,6 +7,10 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\UpdateUserRequest;
+use App\Http\Requests\UpdateProfileRequest;
+use App\Http\Requests\ChangePasswordRequest;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\UserProfile;
@@ -16,9 +20,7 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        // if(!Auth::check()){
-        //     return redirect()->route('login');
-        // }
+    
         $query = User::with(['profile', 'role'])
             ->withCount('tasks');
 
@@ -42,35 +44,17 @@ class UserController extends Controller
         return view('interns.index', compact('interns'));
     }
 
-    /**
-     * Show add form.
-     */
+    // Show add form.
+   
     public function create()
     {
-        // if(!Auth::check()){
-        //     return redirect()->route('login');
-        // }
         return view('interns.create');
     }
 
-    /**
-     * Store intern.
-     */
+    //Store intern.
 
-
-    public function store(Request $request)
+    public function store(StoreUserRequest $request)
     {
-        $request->validate([
-
-            'name' => 'required|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8',
-            'phone' => 'required',
-            'joining_date' => 'required|date',
-            'status' => 'required',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-
-        ]);
 
         DB::transaction(function () use ($request) {
 
@@ -80,7 +64,6 @@ class UserController extends Controller
 
                 $imageName = time() . '.' .
                     $request->image->extension();
-
                 $request->image->move(
                     public_path('uploads/interns'),
                     $imageName
@@ -90,72 +73,38 @@ class UserController extends Controller
             $internRole = Role::where('role_name', 'Intern')->first();
 
             $user = User::create([
-
                 'role_id' => $internRole->id,
-
                 'status' => $request->status,
-
                 'name' => $request->name,
-
                 'email' => $request->email,
-
                 'password' => Hash::make($request->password),
-
             ]);
 
             UserProfile::create([
-
                 'user_id' => $user->id,
-
                 'phone' => $request->phone,
-
                 'joining_date' => $request->joining_date,
-
                 'image' => $imageName,
-
             ]);
         });
 
-        return redirect()
-            ->route('internsListing')
-            ->with('success', 'Intern created successfully.');
+        return redirect()->route('internsListing')->with('success', 'Intern created successfully.');
     }
 
-    /**
-     * Show edit form.
-     */
+    //Show edit form.
+  
     public function edit($id)
-    {
-        // if(!Auth::check()){
-        //     return redirect()->route('login');
-        // }
+    { 
         $intern = User::with('profile')->findOrFail($id);
 
         return view('interns.edit', compact('intern'));
     }
 
-    /**
-     * Update intern.
-     */
-    public function update(Request $request, $id)
+    //Update intern.
+
+    public function update(UpdateUserRequest $request, $id)
     {
         $user = User::with('profile')->findOrFail($id);
-
-        $request->validate([
-
-            'name' => 'required|max:255',
-
-            'email' => 'required|email|unique:users,email,' . $id,
-
-            'phone' => 'required',
-
-            'joining_date' => 'required|date',
-
-            'status' => 'required',
-
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-
-        ]);
 
         $imageName = optional($user->profile)->image;
 
@@ -171,11 +120,8 @@ class UserController extends Controller
         }
 
         $user->update([
-
             'name' => $request->name,
-
             'email' => $request->email,
-
             'status' => $request->status,
         ]);
 
@@ -185,62 +131,41 @@ class UserController extends Controller
 
             [
                 'phone' => $request->phone,
-
                 'joining_date' => $request->joining_date,
-
                 'image' => $imageName,
             ]
         );
 
-        return redirect()
-            ->route('internsListing')
-            ->with('success', 'Intern updated successfully.');
+        return redirect()->route('internsListing')->with('success', 'Intern updated successfully.');
     }
 
-    /**
-     * Delete intern.
-     */
+    //Delete intern.
+    
     public function destroy($id)
     {
         $intern = User::findOrFail($id);
-
         $intern->delete();
-
-        return redirect()
-            ->route('internsListing')
-            ->with('success', 'Intern deleted successfully.');
+        return redirect()->route('internsListing')->with('success', 'Intern deleted successfully.');
     }
 
-
+    // view  intern cards
 
     public function viewIntern($id)
     {
         $intern = User::with(['profile', 'tasks'])->findOrFail($id);
-
         $totalTasks = $intern->tasks->count();
 
-        $pendingTasks = $intern->tasks
-            ->where('status', 'pending')
-            ->count();
+        $pendingTasks = $intern->tasks->where('status', 'pending')->count();
 
-        $inProgressTasks = $intern->tasks
-            ->where('status', 'in_progress')
-            ->count();
+        $inProgressTasks = $intern->tasks->where('status', 'in_progress')->count();
 
-        $submittedTasks = $intern->tasks
-            ->where('status', 'submitted')
-            ->count();
+        $submittedTasks = $intern->tasks->where('status', 'submitted')->count();
 
-        $approvedTasks = $intern->tasks
-            ->where('status', 'approved')
-            ->count();
+        $approvedTasks = $intern->tasks->where('status', 'approved')->count();
 
-        $rejectedTasks = $intern->tasks
-            ->where('status', 'rejected')
-            ->count();
+        $rejectedTasks = $intern->tasks->where('status', 'rejected')->count();
 
-        return view(
-            'interns.viewIntern',
+        return view('interns.viewIntern',
             compact(
                 'intern',
                 'totalTasks',
@@ -253,12 +178,10 @@ class UserController extends Controller
         );
     }
 
+    // profile show
 
     public function profile()
     {
-        // if(!Auth::check()){
-        //     return redirect()->route('login');
-        // }
         $user = User::with([
             'profile',
             'role'
@@ -267,21 +190,11 @@ class UserController extends Controller
         return view('profile.index', compact('user'));
     }
 
-    public function updateProfile(Request $request)
+    // update profile
+
+    public function updateProfile(UpdateProfileRequest $request)
     {
         $user = Auth::user();
-
-        $request->validate([
-
-            'name'  => 'required|max:255',
-
-            'email' => 'required|email|unique:users,email,' . $user->id,
-
-            'phone' => 'required',
-
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
-
-        ]);
 
         $imageName = optional($user->profile)->image;
 
@@ -297,11 +210,8 @@ class UserController extends Controller
         }
 
         $user->update([
-
             'name'  => $request->name,
-
             'email' => $request->email,
-
         ]);
 
         $user->profile()->updateOrCreate(
@@ -309,29 +219,18 @@ class UserController extends Controller
             ['user_id' => $user->id],
 
             [
-
                 'phone' => $request->phone,
-
                 'image' => $imageName,
-
             ]
         );
 
-        return back()
-            ->with('success', 'Profile updated successfully.');
+        return back()->with('success', 'Profile updated successfully.');
     }
 
+    // update password user
 
-    public function changePassword(Request $request)
+    public function changePassword(ChangePasswordRequest $request)
     {
-        $request->validate([
-
-            'current_password' => 'required',
-
-            'new_password' => 'required|min:8|confirmed',
-
-        ]);
-
         $user = Auth::user();
 
         if (!Hash::check(
@@ -339,25 +238,15 @@ class UserController extends Controller
             $user->password
         )) {
 
-            return back()
-                ->withErrors([
-                    'current_password' =>
-                    'Current password is incorrect.'
-                ]);
+            return back()->withErrors(['current_password' =>'Current password is incorrect.']);
         }
 
         $user->update([
-
             'password' => Hash::make(
                 $request->new_password
             )
-
         ]);
 
-        return back()
-            ->with(
-                'success',
-                'Password changed successfully.'
-            );
+        return back()->with('success','Password changed successfully.');
     }
 }

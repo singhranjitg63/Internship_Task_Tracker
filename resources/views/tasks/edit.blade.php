@@ -52,11 +52,13 @@
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">Title</label>
                                 <input type="text" name="title" class="form-control" value="{{ old('title',$task->title) }}">
+                                @error('title')<div class="text-danger">{{ $message }}</div>@enderror
                             </div>
 
                             <div class="mb-4">
                                 <label class="form-label fw-semibold">Description</label>
                                 <textarea name="description" rows="4" class="form-control">{{ old('description',$task->description) }}</textarea>
+                                @error('description')<div class="text-danger">{{ $message }}</div>@enderror
                             </div>
 
                             <hr>
@@ -79,6 +81,7 @@
                                         </option>
                                         @endforeach
                                     </select>
+                                    @error('user_id')<div class="text-danger">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-3">
@@ -88,11 +91,13 @@
                                         <option value="medium" {{ old('priority',$task->priority)=='medium' ? 'selected' : '' }}>Medium</option>
                                         <option value="low" {{ old('priority',$task->priority)=='low' ? 'selected' : '' }}>Low</option>
                                     </select>
+                                    @error('priority')<div class="text-danger">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-3">
                                     <label class="form-label fw-semibold">Deadline</label>
                                     <input type="date" name="deadline" class="form-control" value="{{ old('deadline',$task->deadline) }}">
+                                    @error('deadline')<div class="text-danger">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="col-md-3">
@@ -105,6 +110,7 @@
                                         <option value="approved" {{ old('status',$task->status)=='approved' ? 'selected' : '' }}>Approved</option>
                                         <option value="rejected" {{ old('status',$task->status)=='rejected' ? 'selected' : '' }}>Rejected</option>
                                     </select>
+                                    @error('status')<div class="text-danger">{{ $message }}</div>@enderror
                                 </div>
                             </div>
 
@@ -126,9 +132,7 @@
                                             <i class="bi bi-file-earmark fs-3 me-2"></i>
                                             {{ $task->attachment }}
                                         </div>
-                                        <a href="{{ asset('uploads/tasks/'.$task->attachment) }}"
-                                            target="_blank"
-                                            class="btn btn-outline-primary btn-sm">
+                                        <a href="{{ asset('uploads/tasks/'.$task->attachment) }}" target="_blank" class="btn btn-outline-primary btn-sm">
                                             View
                                         </a>
                                     </div>

@@ -42,58 +42,28 @@
                                 <td>{{ $task->title }}</td>
                             </tr>
 
-                      <tr>
-    <th>Assigned Intern</th>
-
-    <td>
-
-        <div class="d-flex align-items-center gap-3">
-
-            @if(
-                $task->intern &&
-                $task->intern->profile &&
-                $task->intern->profile->image
-            )
-
-                <img
-                    src="{{ asset('uploads/interns/'.$task->intern->profile->image) }}"
-                    alt="{{ $task->intern->name }}"
-                    width="50"
-                    height="50"
-                    class="rounded-circle border object-fit-cover">
-
-            @else
-
-                <img
-                    src="https://ui-avatars.com/api/?name={{ urlencode($task->intern->name ?? 'Intern') }}&background=random"
-                    alt="{{ $task->intern->name }}"
-                    width="50"
-                    height="50"
-                    class="rounded-circle border">
-
-            @endif
-
-            <div>
-
-                <div class="fw-semibold">
-
-                    {{ $task->intern->name ?? 'N/A' }}
-
-                </div>
-
-                <small class="text-muted">
-
-                    Intern
-
-                </small>
-
-            </div>
-
-        </div>
-
-    </td>
-
-</tr>
+                            <tr>
+                                <th>Assigned Intern</th>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        @if($task->intern && $task->intern->profile && $task->intern->profile->image)
+                                        <img src="{{ asset('uploads/interns/'.$task->intern->profile->image) }}"
+                                            alt="{{ $task->intern->name }}" width="50" height="50" class="rounded-circle border object-fit-cover">
+                                        @else
+                                        <img src="https://ui-avatars.com/api/?name={{ urlencode($task->intern->name ?? 'Intern') }}&background=random"
+                                            alt="{{ $task->intern->name }}" width="50" height="50" class="rounded-circle border">
+                                        @endif
+                                        <div>
+                                            <div class="fw-semibold">
+                                                {{ $task->intern->name ?? 'N/A' }}
+                                            </div>
+                                            <small class="text-muted">
+                                                Intern
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
 
                             <tr>
                                 <th>Priority</th>

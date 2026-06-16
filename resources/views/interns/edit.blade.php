@@ -4,7 +4,6 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
 
         <div>
-
             <h2 class="fw-bold mb-1">
                 Edit Intern
             </h2>
@@ -12,38 +11,14 @@
             <p class="text-secondary mb-0">
                 Update intern account and profile
             </p>
-
         </div>
 
-        <a href="{{ route('internsListing') }}"
-            class="btn btn-outline-secondary">
-
+        <a href="{{ route('internsListing') }}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left me-2"></i>
-
             Back to Interns
-
         </a>
 
     </div>
-
-    <!-- Validation Errors -->
-    @if ($errors->any())
-
-    <div class="alert alert-danger">
-
-        <ul class="mb-0">
-
-            @foreach ($errors->all() as $error)
-
-            <li>{{ $error }}</li>
-
-            @endforeach
-
-        </ul>
-
-    </div>
-
-    @endif
 
     <!-- Content Row -->
     <div class="row g-4">
@@ -60,9 +35,7 @@
 
                         <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center"
                             style="width:50px; height:50px;">
-
                             <i class="bi bi-pencil-square fs-5"></i>
-
                         </div>
 
                         <div>
@@ -80,9 +53,7 @@
                 <!-- Form -->
                 <div class="card-body p-4">
 
-                    <form action="{{ route('interns.update', $intern->id) }}"
-                        method="POST" enctype="multipart/form-data">
-
+                    <form action="{{ route('interns.update', $intern->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
 
@@ -96,12 +67,8 @@
                                     <span class="text-danger">*</span>
                                 </label>
 
-                                <input type="text"
-                                    name="name"
-                                    value="{{ old('name', $intern->name) }}"
-                                    class="form-control"
-                                    placeholder="e.g. John Doe">
-
+                                <input type="text" name="name" value="{{ old('name', $intern->name) }}" class="form-control" placeholder="e.g. John Doe">
+                                <span class="text-danger">@error('name'){{$message}}@enderror</span>
                             </div>
 
                             <!-- Email -->
@@ -112,104 +79,69 @@
                                     <span class="text-danger">*</span>
                                 </label>
 
-                                <input type="email"
-                                    name="email"
-                                    value="{{ old('email', $intern->email) }}"
-                                    class="form-control"
-                                    placeholder="e.g. john.doe@example.com">
-
+                                <input type="email"name="email" value="{{ old('email', $intern->email) }}" class="form-control" placeholder="e.g. john.doe@example.com">
+                                <span class="text-danger">@error('email'){{$message}}@enderror</span>
                             </div>
 
                             <!-- Phone -->
                             <div class="col-md-6">
-
                                 <label class="form-label fw-semibold">
                                     Phone
                                     <span class="text-danger">*</span>
                                 </label>
 
-                                <input type="text"
-                                    name="phone"
-                                    value="{{ old('phone', $intern->profile->phone ?? '') }}"
-                                    class="form-control"
-                                    placeholder="e.g. +1 987 654 3210">
-
+                                <input type="text" name="phone" value="{{ old('phone', $intern->profile->phone ?? '') }}" class="form-control" placeholder="e.g. +1 987 654 3210">
+                                <span class="text-danger">@error('phone'){{$message}}@enderror</span>
                             </div>
 
                             <!-- Joining Date -->
                             <div class="col-md-6">
-
                                 <label class="form-label fw-semibold">
                                     Joining Date
                                     <span class="text-danger">*</span>
                                 </label>
 
                                 <div class="input-group">
-
-                                    <input type="date"
-                                        name="joining_date"
-                                        value="{{ old('joining_date', $intern->profile->joining_date ?? '') }}"
-                                        class="form-control">
-
+                                    <input type="date" name="joining_date" value="{{ old('joining_date', $intern->profile->joining_date ?? '') }}" class="form-control">
                                     <span class="input-group-text bg-white">
                                         <i class="bi bi-calendar"></i>
                                     </span>
-
+                                    <span class="text-danger">@error('joining_date'){{$message}}@enderror</span>
                                 </div>
 
                             </div>
 
                             <!-- Profile Image -->
                             <div class="col-md-6">
-
                                 <label class="form-label fw-semibold">
                                     Profile Image
                                 </label>
-
-                                <input type="file"
-                                    name="image"
-                                    class="form-control">
-
+                                <input type="file" name="image" class="form-control">
+                                <span class="text-danger">@error('image'){{$message}}@enderror</span>
                             </div>
                             @if(optional($intern->profile)->image)
 
                             <div class="mt-2">
-
                                 <img src="{{ asset('uploads/interns/' . $intern->profile->image) }}"
                                     width="80"
                                     height="80"
                                     class="rounded-circle border object-fit-cover">
-
                             </div>
 
                             @endif
 
                             <!-- Status -->
                             <div class="col-12">
-
                                 <label class="form-label fw-semibold">
                                     Status
                                     <span class="text-danger">*</span>
                                 </label>
 
                                 <select class="form-select" name="status">
-
-                                    <option value="active"
-                                        {{ old('status', $intern->status) == 'active' ? 'selected' : '' }}>
-
-                                        Active
-
-                                    </option>
-
-                                    <option value="inactive"
-                                        {{ old('status', $intern->status) == 'inactive' ? 'selected' : '' }}>
-
-                                        Inactive
-
-                                    </option>
-
+                                    <option value="active" {{ old('status', $intern->status) == 'active' ? 'selected' : '' }}> Active</option>
+                                    <option value="inactive"{{ old('status', $intern->status) == 'inactive' ? 'selected' : '' }}>Inactive</option>
                                 </select>
-
+                                <span class="text-danger">@error('status'){{$message}}@enderror</span>
                             </div>
 
                         </div>
@@ -220,22 +152,15 @@
                         <!-- Buttons -->
                         <div class="d-flex flex-column flex-sm-row justify-content-end gap-3">
 
-                            <button type="submit"
-                                class="btn btn-primary px-4">
-
+                            <button type="submit" class="btn btn-primary px-4">
                                 <i class="bi bi-floppy me-2"></i>
-
                                 Update Intern
-
                             </button>
 
-                            <a href="{{ route('internsListing') }}"
-                                class="btn btn-outline-secondary px-4">
-
+                            <a href="{{ route('internsListing') }}" class="btn btn-outline-secondary px-4">
                                 Cancel
-
                             </a>
-
+                            
                         </div>
 
                     </form>
