@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\TaskComment;
 
 use App\Models\Task;
 use App\Models\TaskComment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Controller;
 
 class TaskCommentController extends Controller
 {
@@ -24,18 +25,17 @@ class TaskCommentController extends Controller
 
     public function store(Request $request, Task $task)
     {
-        $request->validate([
-            'comment' => 'required|max:1000'
+        $validated = $request->validate([
+            'comment' => 'required|string|max:1000',
         ]);
 
-        TaskComment::create([
-            'task_id' => $task->id,
+        $task->comments()->create([
             'user_id' => Auth::id(),
-            'comment' => $request->comment,
+            'comment' => $validated['comment'],
         ]);
 
         return redirect()
-            ->route('comments.index', $task->id)
+            ->route('comments.index', $task)
             ->with('success', 'Comment added successfully.');
     }
 }

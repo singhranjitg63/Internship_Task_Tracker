@@ -89,11 +89,11 @@
                 </a>
                 @endif
 
-                <a href="#"
-                    class="btn btn-dark text-start">
-                    <i class="bi bi-chat-left me-2"></i>
-                    Comments
-                </a>
+ <a href=""
+   class="btn btn-dark text-start">
+    <i class="bi bi-chat-left me-2"></i>
+    Comments
+</a>
 
                 <a href="{{ route('profile.index') }}"
                     class="btn btn-dark text-start">

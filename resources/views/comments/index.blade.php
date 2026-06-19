@@ -1,76 +1,76 @@
 <x-layout>
 
-<div class="container-fluid py-4">
+    <div class="container-fluid py-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
 
-        <div>
-            <h2 class="fw-bold">Task Discussion</h2>
-            <p class="text-muted">
-                Communicate on a task through comments
-            </p>
-        </div>
+            <div>
+                <h2 class="fw-bold">Task Discussion</h2>
+                <p class="text-muted">
+                    Communicate on a task through comments
+                </p>
+            </div>
 
-        @if(auth()->user()->isTeamLead())
+            @if(auth()->user()->isTeamLead())
 
-<a href="{{ route('tasks.view',$task->id) }}"
-    class="btn btn-outline-secondary">
+            <a href="{{ route('tasks.view',$task->id) }}"
+                class="btn btn-outline-secondary">
 
-    Back To Task
+                Back To Task
 
-</a>
+            </a>
 
-@else
+            @else
 
-<a href="{{ route('showMyTask',$task->id) }}"
-    class="btn btn-outline-secondary">
+            <a href="{{ route('showMyTask',$task->id) }}"
+                class="btn btn-outline-secondary">
 
-    Back To Task
+                Back To Task
 
-</a>
+            </a>
 
-@endif
-
-    </div>
-
-    <!-- Task Info -->
-
-    <div class="card mb-4">
-
-        <div class="card-body">
-
-            <h4>{{ $task->title }}</h4>
-
-            <p class="mb-1">
-                Assigned Intern:
-                <strong>
-                    {{ $task->intern->name ?? 'N/A' }}
-                </strong>
-            </p>
-
-            <span class="badge bg-danger">
-                {{ ucfirst($task->priority) }}
-            </span>
+            @endif
 
         </div>
 
-    </div>
+        <!-- Task Info -->
 
-    <!-- Comments -->
+        <div class="card mb-4">
 
-    <div class="card">
+            <div class="card-body">
 
-        <div class="card-header">
+                <h4>{{ $task->title }}</h4>
 
-            <h5 class="mb-0">
-                Comments
-            </h5>
+                <p class="mb-1">
+                    Assigned Intern:
+                    <strong>
+                        {{ $task->intern->name ?? 'N/A' }}
+                    </strong>
+                </p>
+
+                <span class="badge bg-danger">
+                    {{ ucfirst($task->priority) }}
+                </span>
+
+            </div>
 
         </div>
 
-        <div class="card-body">
+        <!-- Comments -->
 
-            @forelse($comments as $comment)
+        <div class="card">
+
+            <div class="card-header">
+
+                <h5 class="mb-0">
+                    Comments
+                </h5>
+
+            </div>
+
+            <div class="card-body">
+
+                @forelse($comments as $comment)
 
                 <div class="border-bottom pb-3 mb-3">
 
@@ -102,58 +102,55 @@
 
                 </div>
 
-            @empty
+                @empty
 
                 <div class="alert alert-info">
                     No comments yet.
                 </div>
 
-            @endforelse
+                @endforelse
 
-            <form
-                action="{{ route('comments.store',$task->id) }}"
-                method="POST">
+                <form action="{{ route('comments.store', $task) }}" method="POST">
+                  @csrf
 
-                @csrf
+                    <div class="mb-3">
 
-                <div class="mb-3">
+                        <label class="form-label">
+                            Add Comment
+                        </label>
 
-                    <label class="form-label">
-                        Add Comment
-                    </label>
+                        <textarea
+                            name="comment"
+                            rows="4"
+                            class="form-control"
+                            maxlength="1000"
+                            required></textarea>
 
-                    <textarea
-                        name="comment"
-                        rows="4"
-                        class="form-control"
-                        maxlength="1000"
-                        required></textarea>
-
-                    @error('comment')
+                        @error('comment')
                         <small class="text-danger">
                             {{ $message }}
                         </small>
-                    @enderror
+                        @enderror
 
-                </div>
+                    </div>
 
-                <div class="d-flex justify-content-end">
+                    <div class="d-flex justify-content-end">
 
-                    <button
-                        class="btn btn-primary">
+                        <button
+                            class="btn btn-primary">
 
-                        Submit Comment
+                            Submit Comment
 
-                    </button>
+                        </button>
 
-                </div>
+                    </div>
 
-            </form>
+                </form>
+
+            </div>
 
         </div>
 
     </div>
-
-</div>
 
 </x-layout>

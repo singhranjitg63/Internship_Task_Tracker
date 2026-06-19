@@ -110,91 +110,43 @@
         <div class="card mb-4">
             <div class="card-body">
 
-                <form method="GET"
-                    action="{{ route('reports.index') }}">
-
+                <form method="GET" action="{{ route('reports.index') }}">
                     <div class="row g-3">
-
                         <div class="col-md-3">
-                            <input type="text"
-                                name="search"
-                                value="{{ request('search') }}"
-                                class="form-control"
-                                placeholder="Search user or task">
+                            <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search user or task">
                         </div>
 
                         <div class="col-md-2">
                             <select name="action"
                                 class="form-select">
-
                                 <option value="">All Actions</option>
-
-                                <option value="Created"
-                                    {{ request('action')=='Created' ? 'selected' : '' }}>
-                                    Created
-                                </option>
-
-                                <option value="Submitted"
-                                    {{ request('action')=='Submitted' ? 'selected' : '' }}>
-                                    Submitted
-                                </option>
-
-                                <option value="Approved"
-                                    {{ request('action')=='Approved' ? 'selected' : '' }}>
-                                    Approved
-                                </option>
-
-                                <option value="Rejected"
-                                    {{ request('action')=='Rejected' ? 'selected' : '' }}>
-                                    Rejected
-                                </option>
-
+                                <option value="Created" {{ request('action')=='Created' ? 'selected' : '' }}>Created</option>
+                                <option value="Submitted" {{ request('action')=='Submitted' ? 'selected' : '' }}>Submitted</option>
+                                <option value="Approved" {{ request('action')=='Approved' ? 'selected' : '' }}>Approved</option>
+                                <option value="Rejected" {{ request('action')=='Rejected' ? 'selected' : '' }}>Rejected</option>
                             </select>
                         </div>
 
                         <div class="col-md-2">
-
-                            <select name="role"
-                                class="form-select">
-
+                            <select name="role" class="form-select">
                                 <option value="">All Roles</option>
-
-                                <option value="Intern"
-                                    {{ request('role')=='Intern' ? 'selected' : '' }}>
-                                    Intern
-                                </option>
-
-                                <option value="Team Lead"
-                                    {{ request('role')=='Team Lead' ? 'selected' : '' }}>
-                                    Team Lead
-                                </option>
-
+                                <option value="Intern"{{ request('role')=='Intern' ? 'selected' : '' }}>Intern</option>
+                                <option value="Team Lead"{{ request('role')=='Team Lead' ? 'selected' : '' }}>Team Lead</option>
                             </select>
-
                         </div>
 
                         <div class="col-md-2">
-                            <input type="date"
-                                name="from_date"
-                                value="{{ request('from_date') }}"
-                                class="form-control">
+                            <input type="date" name="from_date" value="{{ request('from_date') }}" class="form-control">
                         </div>
 
                         <div class="col-md-2">
-                            <input type="date"
-                                name="to_date"
-                                value="{{ request('to_date') }}"
-                                class="form-control">
+                            <input type="date" name="to_date" value="{{ request('to_date') }}" class="form-control">
                         </div>
 
                         <div class="col-md-1">
-                            <button class="btn btn-primary w-100">
-                                Filter
-                            </button>
+                            <a href="{{ route('reports.index') }}" class="btn btn-primary w-100">fresh</a>
                         </div>
-
                     </div>
-
                 </form>
 
             </div>
@@ -351,18 +303,24 @@
 
             </div>
 
-            <div class="card-footer">
+           <div class="card-footer">
 
-                <div class="d-flex justify-content-between align-items-center">
+    <div class="d-flex justify-content-between align-items-center">
 
-                    <small class="text-muted">
-                        Showing {{ $logs->count() }} results
-                    </small>
+        <small class="text-muted">
+            Showing {{ $logs->firstItem() ?? 0 }}
+            to
+            {{ $logs->lastItem() ?? 0 }}
+            of
+            {{ $logs->total() }}
+            results
+        </small>
 
+        {{ $logs->links() }}
 
-                </div>
+    </div>
 
-            </div>
+</div>
 
         </div>
 

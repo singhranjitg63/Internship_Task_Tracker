@@ -1,21 +1,23 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Report;
 
 use Illuminate\Http\Request;
 use App\Models\Task;
 use App\Models\TaskSubmission;
 use App\Models\TaskReview;
-
+use App\Http\Controllers\Controller;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class ReportController extends Controller
 {
     public function index(Request $request)
     {
         $logs = collect();
-         
+
         //Task Created
-        
+
         $tasks = Task::with('intern')->get();
 
         foreach ($tasks as $task) {
@@ -31,7 +33,7 @@ class ReportController extends Controller
         }
 
         //Task Submitted
-        
+
         $submissions = TaskSubmission::with([
             'user',
             'task'
@@ -69,7 +71,7 @@ class ReportController extends Controller
         }
 
         // Filters
-       
+
         if ($request->filled('search')) {
 
             $logs = $logs->filter(function ($log) use ($request) {
@@ -126,14 +128,34 @@ class ReportController extends Controller
             ->sortByDesc('date')
             ->values();
 
-       $stats = [
-    'totalLogs'     => $logs->count(),
-    'tasksCreated'  => Task::count(),
-    'submissions'   => TaskSubmission::count(),
-    'approvals'     => TaskReview::where('status', 'approved')->count(),
-    'rejections'    => TaskReview::where('status', 'rejected')->count(),
-    // 'comments'      => TaskComment::count(),
-];
+        $perPage = 10;
+
+        $currentPage = LengthAwarePaginator::resolveCurrentPage();
+
+        $currentItems = $logs->slice(
+            ($currentPage - 1) * $perPage,
+            $perPage
+        )->values();
+
+        $logs = new LengthAwarePaginator(
+            $currentItems,
+            $logs->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => request()->url(),
+                'query' => request()->query(),
+            ]
+        );
+
+        $stats = [
+            'totalLogs'     => $logs->count(),
+            'tasksCreated'  => Task::count(),
+            'submissions'   => TaskSubmission::count(),
+            'approvals'     => TaskReview::where('status', 'approved')->count(),
+            'rejections'    => TaskReview::where('status', 'rejected')->count(),
+            // 'comments'      => TaskComment::count(),
+        ];
 
         return view(
             'reports.index',

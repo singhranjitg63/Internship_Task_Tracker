@@ -2,11 +2,12 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\User\UserController;
-use App\Http\Controllers\TaskController;
-use App\Http\Controllers\TaskSubmissionController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\ReportController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Task\TaskController;
+use App\Http\Controllers\TaskSubmission\TaskSubmissionController;
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Report\ReportController;
+use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\TaskComment\TaskCommentController;
 
 
 Route::middleware('auth')->get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -83,3 +84,17 @@ Route::prefix('reports')
         Route::get('/', 'index')->name('index');
     });
 
+
+Route::middleware('auth')->group(function () {
+
+    Route::get(
+        '/tasks/{task}/comments',
+        [TaskCommentController::class, 'index']
+    )->name('comments.index');
+
+    Route::post(
+        '/tasks/{task}/comments',
+        [TaskCommentController::class, 'store']
+    )->name('comments.store');
+
+});

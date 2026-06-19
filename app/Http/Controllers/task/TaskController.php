@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Task;
 
+use App\Http\Controllers\Controller;
 use App\Models\Task;
-use App\Models\Role;
 use App\Models\User;
 use App\Models\TaskReview;
 use App\Http\Requests\StoreTaskRequest;
@@ -245,7 +245,6 @@ class TaskController extends Controller
     {
         // Only change status if task is pending
         if ($task->status === 'pending') {
-
             $task->update([
                 'status' => 'in_progress'
             ]);
