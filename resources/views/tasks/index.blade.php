@@ -180,9 +180,6 @@
                                 </td>
                             </tr>
                             @endforeach
-
-
-
                         </tbody>
 
                     </table>
@@ -195,12 +192,6 @@
             <div class="card-footer bg-white">
 
                 <div class="d-flex justify-content-between align-items-center flex-wrap">
-
-                    <div class="text-muted">
-                        Showing {{ $tasks->firstItem() ?? 0 }}
-                        to {{ $tasks->lastItem() ?? 0 }}
-                        of {{ $tasks->total() }} tasks
-                    </div>
 
                     {{ $tasks->links() }}
 

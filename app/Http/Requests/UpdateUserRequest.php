@@ -22,7 +22,7 @@ class UpdateUserRequest extends FormRequest
      */
     public function rules(): array
     {
-         $id = $this->route('id');
+        $id = $this->route('id');
         return [
             'name' => 'required|max:255',
             'email' => 'required|email|unique:users,email,' . $id,

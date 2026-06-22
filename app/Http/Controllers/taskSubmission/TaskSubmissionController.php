@@ -8,37 +8,24 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\StoreTaskSubmissionRequest;
 use Illuminate\Http\Request;
+use App\Repositories\TaskSubmission\TaskSubmissionRepository;
 
 class TaskSubmissionController extends Controller
 {
+    protected $taskSubmissionRepository;
+
+    public function __construct(
+        TaskSubmissionRepository $taskSubmissionRepository
+    ) {
+        $this->taskSubmissionRepository = $taskSubmissionRepository;
+    }
+
+    // Submission Listing
     public function index(Request $request)
     {
-        $user = Auth::user();
-        $query = TaskSubmission::with(['task.latestReview','user']);
+        $submissions = $this->taskSubmissionRepository->getAllSubmissions($request);
 
-        // Intern sees only own submissions
-        if ($user->role->role_name === 'Intern') {
-
-            $query->where('user_id', $user->id);
-        }
-
-        // Filter by Task Title
-        if ($request->filled('task')) {
-            $query->whereHas('task', function ($q) use ($request) {
-                $q->where('title', 'like', '%' . $request->task . '%');
-            });
-        }
-
-        // Filter by Task Status
-        if ($request->filled('status')) {
-            $query->whereHas('task', function ($q) use ($request) {
-                $q->where('status', $request->status);
-            });
-        }
-
-        $submissions = $query->latest()->paginate(10)->withQueryString();
-
-        return view('submissions.index',compact('submissions'));
+        return view('submissions.index', compact('submissions'));
     }
 
     // create submission 
@@ -48,47 +35,24 @@ class TaskSubmissionController extends Controller
             abort(403);
         }
 
-        $lastSubmission = $task->submissions()->latest()->first();
+        $task = $this->taskSubmissionRepository->createSubmission($task);
 
-        return view('submissions.create', compact('task', 'lastSubmission'));
+        return view('submissions.create', $task);
     }
 
     // Store submission
     public function store(StoreTaskSubmissionRequest $request, Task $task)
     {
-        $fileName = null;
+        $task = $this->taskSubmissionRepository->storeSubmission($request, $task);
 
-        if ($request->hasFile('submission_file')) {
-
-            $file = $request->file('submission_file');
-
-            $fileName = time() . '_' . $file->getClientOriginalName();
-
-            $file->move(
-                public_path('uploads/submissions'),
-                $fileName
-            );
-        }
-
-        TaskSubmission::create([
-
-            'task_id' => $task->id,
-            'user_id' => Auth::id(),
-            'submission_note' => $request->submission_note,
-            'submission_file' => $fileName,
-            'submitted_at' => now(),
-        ]);
-
-        $task->update(['status' => 'submitted']);
-
-        return redirect()
-            ->route('showMyTask', $task->id)
-            ->with('success', 'Task submitted successfully.');
+        return redirect()->route('showMyTask', $task->id)->with('success', 'Task submitted successfully.');
     }
 
     // Show submission details
     public function show(TaskSubmission $submission)
     {
+        $submission = $this->taskSubmissionRepository->showSubmission($submission);
+        
         return view('submissions.show', compact('submission'));
     }
 }

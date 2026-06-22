@@ -8,7 +8,7 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Requests\ChangePasswordRequest;
-use App\Repositories\UserRepository;
+use App\Repositories\user\UserRepository;
 
 
 class UserController extends Controller

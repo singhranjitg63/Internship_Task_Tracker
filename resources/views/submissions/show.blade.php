@@ -133,19 +133,19 @@
 
                                 <td>
 
-                                    @if($submission->task->status == 'Approved')
+                                    @if($submission->task->status == 'approved')
 
                                     <span class="badge bg-success">
                                         Approved
                                     </span>
 
-                                    @elseif($submission->task->status == 'Rejected')
+                                    @elseif($submission->task->status == 'rejected')
 
                                     <span class="badge bg-danger">
                                         Rejected
                                     </span>
 
-                                    @elseif($submission->task->status == 'Submitted')
+                                    @elseif($submission->task->status == 'submitted')
 
                                     <span class="badge bg-warning text-dark">
                                         Submitted

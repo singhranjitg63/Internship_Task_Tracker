@@ -1,5 +1,4 @@
 <x-layout>
-
     <div class="container-fluid py-4">
 
         <!-- Header -->
@@ -15,97 +14,97 @@
         <!-- Statistics -->
         <div class="row g-3 mb-4">
 
-    <div class="col-md-6 col-xl-2">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center">
-                <i class="bi bi-journal-text fs-1 text-primary"></i>
-                <h3 class="fw-bold mt-2">
-                    {{ $stats['totalLogs'] }}
-                </h3>
-                <h6>Total Logs</h6>
-                <small class="text-muted">
-                    All recorded actions
-                </small>
+            <div class="col-md-6 col-xl-2">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-journal-text fs-1 text-primary"></i>
+                        <h3 class="fw-bold mt-2">
+                            {{ $stats['totalLogs'] }}
+                        </h3>
+                        <h6>Total Logs</h6>
+                        <small class="text-muted">
+                            All recorded actions
+                        </small>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-6 col-xl-2">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center">
-                <i class="bi bi-plus-square fs-1 text-success"></i>
-                <h3 class="fw-bold mt-2">
-                    {{ $stats['tasksCreated'] }}
-                </h3>
-                <h6>Tasks Created</h6>
-                <small class="text-muted">
-                    Total tasks created
-                </small>
+            <div class="col-md-6 col-xl-2">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-plus-square fs-1 text-success"></i>
+                        <h3 class="fw-bold mt-2">
+                            {{ $stats['tasksCreated'] }}
+                        </h3>
+                        <h6>Tasks Created</h6>
+                        <small class="text-muted">
+                            Total tasks created
+                        </small>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-6 col-xl-2">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center">
-                <i class="bi bi-send fs-1 text-primary"></i>
-                <h3 class="fw-bold mt-2">
-                    {{ $stats['submissions'] }}
-                </h3>
-                <h6>Submissions</h6>
-                <small class="text-muted">
-                    Total submissions
-                </small>
+            <div class="col-md-6 col-xl-2">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-send fs-1 text-primary"></i>
+                        <h3 class="fw-bold mt-2">
+                            {{ $stats['submissions'] }}
+                        </h3>
+                        <h6>Submissions</h6>
+                        <small class="text-muted">
+                            Total submissions
+                        </small>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-6 col-xl-2">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center">
-                <i class="bi bi-check-circle fs-1 text-success"></i>
-                <h3 class="fw-bold mt-2">
-                    {{ $stats['approvals'] }}
-                </h3>
-                <h6>Approvals</h6>
-                <small class="text-muted">
-                    Approved tasks
-                </small>
+            <div class="col-md-6 col-xl-2">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-check-circle fs-1 text-success"></i>
+                        <h3 class="fw-bold mt-2">
+                            {{ $stats['approvals'] }}
+                        </h3>
+                        <h6>Approvals</h6>
+                        <small class="text-muted">
+                            Approved tasks
+                        </small>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-6 col-xl-2">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center">
-                <i class="bi bi-x-circle fs-1 text-danger"></i>
-                <h3 class="fw-bold mt-2">
-                    {{ $stats['rejections'] }}
-                </h3>
-                <h6>Rejections</h6>
-                <small class="text-muted">
-                    Rejected tasks
-                </small>
+            <div class="col-md-6 col-xl-2">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-x-circle fs-1 text-danger"></i>
+                        <h3 class="fw-bold mt-2">
+                            {{ $stats['rejections'] }}
+                        </h3>
+                        <h6>Rejections</h6>
+                        <small class="text-muted">
+                            Rejected tasks
+                        </small>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-6 col-xl-2">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body text-center">
-                <i class="bi bi-chat-left-text fs-1 text-warning"></i>
-                <h3 class="fw-bold mt-2">
-                    {{ $stats['comments'] ?? 0 }}
-                </h3>
-                <h6>Comments</h6>
-                <small class="text-muted">
-                    Total comments
-                </small>
+            <div class="col-md-6 col-xl-2">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="bi bi-chat-left-text fs-1 text-warning"></i>
+                        <h3 class="fw-bold mt-2">
+                            {{ $stats['comments'] ?? 0 }}
+                        </h3>
+                        <h6>Comments</h6>
+                        <small class="text-muted">
+                            Total comments
+                        </small>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
 
-</div>
+        </div>
         <!-- Filters -->
         <div class="card mb-4">
             <div class="card-body">
@@ -130,8 +129,8 @@
                         <div class="col-md-2">
                             <select name="role" class="form-select">
                                 <option value="">All Roles</option>
-                                <option value="Intern"{{ request('role')=='Intern' ? 'selected' : '' }}>Intern</option>
-                                <option value="Team Lead"{{ request('role')=='Team Lead' ? 'selected' : '' }}>Team Lead</option>
+                                <option value="Intern" {{ request('role')=='Intern' ? 'selected' : '' }}>Intern</option>
+                                <option value="Team Lead" {{ request('role')=='Team Lead' ? 'selected' : '' }}>Team Lead</option>
                             </select>
                         </div>
 
@@ -290,9 +289,6 @@
 
                                 </td>
                             </tr>
-
-
-
                             @endforelse
 
                         </tbody>
@@ -303,24 +299,11 @@
 
             </div>
 
-           <div class="card-footer">
-
-    <div class="d-flex justify-content-between align-items-center">
-
-        <small class="text-muted">
-            Showing {{ $logs->firstItem() ?? 0 }}
-            to
-            {{ $logs->lastItem() ?? 0 }}
-            of
-            {{ $logs->total() }}
-            results
-        </small>
-
-        {{ $logs->links() }}
-
-    </div>
-
-</div>
+            <div class="card-footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    {{ $logs->links() }}
+                </div>
+            </div>
 
         </div>
 

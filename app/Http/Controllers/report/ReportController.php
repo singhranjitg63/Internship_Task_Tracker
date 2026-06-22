@@ -17,7 +17,6 @@ class ReportController extends Controller
         $logs = collect();
 
         //Task Created
-
         $tasks = Task::with('intern')->get();
 
         foreach ($tasks as $task) {
@@ -34,10 +33,7 @@ class ReportController extends Controller
 
         //Task Submitted
 
-        $submissions = TaskSubmission::with([
-            'user',
-            'task'
-        ])->get();
+        $submissions = TaskSubmission::with(['user','task'])->get();
 
         foreach ($submissions as $submission) {
 
@@ -53,10 +49,7 @@ class ReportController extends Controller
 
         // Reviews
 
-        $reviews = TaskReview::with([
-            'task',
-            'reviewer'
-        ])->get();
+        $reviews = TaskReview::with(['task','reviewer'])->get();
 
         foreach ($reviews as $review) {
 
@@ -71,7 +64,6 @@ class ReportController extends Controller
         }
 
         // Filters
-
         if ($request->filled('search')) {
 
             $logs = $logs->filter(function ($log) use ($request) {
@@ -89,63 +81,41 @@ class ReportController extends Controller
         }
 
         if ($request->filled('action')) {
-
-            $logs = $logs->where(
-                'action',
-                $request->action
-            );
+            $logs = $logs->where('action',$request->action);
         }
 
         if ($request->filled('role')) {
-
-            $logs = $logs->where(
-                'role',
-                $request->role
-            );
+            $logs = $logs->where('role',$request->role);
         }
 
         if ($request->filled('from_date')) {
-
             $logs = $logs->filter(function ($log) use ($request) {
 
-                return $log['date']
-                    ->format('Y-m-d')
-                    >= $request->from_date;
+                return $log['date']->format('Y-m-d')>= $request->from_date;
             });
         }
 
         if ($request->filled('to_date')) {
-
             $logs = $logs->filter(function ($log) use ($request) {
 
-                return $log['date']
-                    ->format('Y-m-d')
-                    <= $request->to_date;
+                return $log['date']->format('Y-m-d')<= $request->to_date;
             });
         }
 
-        $logs = $logs
-            ->sortByDesc('date')
-            ->values();
+        $logs = $logs->sortByDesc('date')->values();
 
         $perPage = 10;
 
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
 
-        $currentItems = $logs->slice(
-            ($currentPage - 1) * $perPage,
-            $perPage
-        )->values();
+        $currentItems = $logs->slice(($currentPage - 1) * $perPage,$perPage)->values();
 
         $logs = new LengthAwarePaginator(
             $currentItems,
             $logs->count(),
             $perPage,
             $currentPage,
-            [
-                'path' => request()->url(),
-                'query' => request()->query(),
-            ]
+            ['path' => request()->url(),'query' => request()->query(),]
         );
 
         $stats = [
@@ -157,12 +127,6 @@ class ReportController extends Controller
             // 'comments'      => TaskComment::count(),
         ];
 
-        return view(
-            'reports.index',
-            compact(
-                'logs',
-                'stats'
-            )
-        );
+        return view('reports.index',compact('logs','stats'));
     }
 }

@@ -5,238 +5,118 @@ namespace App\Http\Controllers\Task;
 use App\Http\Controllers\Controller;
 use App\Models\Task;
 use App\Models\User;
-use App\Models\TaskReview;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Http\Requests\ReviewTaskRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Repositories\Task\TaskRepository;
 
 class TaskController extends Controller
 {
+    protected $taskRepository;
+
+    public function __construct(
+        TaskRepository $taskRepository
+    ) {
+        $this->taskRepository = $taskRepository;
+    }
+
+    // listing task index
     public function index(Request $request)
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
-        }
-
-        $query = Task::with(['intern.profile']);
-
-        // Search Title
-        if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->search . '%');
-        }
-
-        // Status
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        // Priority
-        if ($request->filled('priority')) {
-            $query->where('priority', $request->priority);
-        }
-
-        // Intern
-        if ($request->filled('intern')) {
-            $query->where('user_id', $request->intern);
-        }
-
-        // Deadline
-        if ($request->filled('deadline')) {
-            $query->whereDate('deadline', $request->deadline);
-        }
-
-        // Overdue
-        if ($request->has('overdue')) {
-            $query->whereDate('deadline', '<', now())
-                ->whereNotIn('status', ['approved']);
-        }
-
-        $tasks = $query->latest()->paginate(10)->withQueryString();
+        $tasks = $this->taskRepository->getAllTask($request);
 
         $interns = User::whereHas('role', function ($q) {
             $q->where('role_name', 'Intern');
         })->get();
 
-        return view('tasks.index', compact(
-            'tasks',
-            'interns'
-        ));
+        return view('tasks.index', compact('tasks', 'interns'));
     }
 
+    //show create task form
     public function create()
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
-        }
         $interns = User::whereHas('role', function ($q) {
-
             $q->where('role_name', 'Intern');
-        })
-            ->where('status', 'active')
-            ->get();
+        })->where('status', 'active')->get();
 
         return view('tasks.create', compact('interns'));
     }
 
+    //store task 
     public function store(StoreTaskRequest $request)
     {
-        $fileName = null;
-
-        if ($request->hasFile('attachment')) {
-
-            $fileName = time() . '.' . $request->attachment->extension();
-
-            $request->attachment->move(
-                public_path('uploads/tasks'),
-                $fileName
-            );
-        }
-
-        Task::create([
-
-            'user_id' => $request->user_id,
-            'title' => $request->title,
-            'description' => $request->description,
-            'priority' => $request->priority,
-            'deadline' => $request->deadline,
-            'status' => 'pending',
-            'attachment' => $fileName,
-        ]);
+        $this->taskRepository->store($request);
 
         return redirect()->route('tasks.index')->with('success', 'Task Created Successfully');
     }
 
+    //show edit task form
     public function edit($id)
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
-        }
-        $task = Task::findOrFail($id);
+        $task = $this->taskRepository->editTask($id);
 
-        $interns = User::whereHas('role', function ($q) {
-            $q->where('role_name', 'Intern');
-        })
-            ->where('status', 'active')
-            ->get();
-
-        return view('tasks.edit', compact('task', 'interns'));
+        return view('tasks.edit', $task);
     }
 
+    //upate selected task
     public function update(UpdateTaskRequest $request, $id)
     {
-        $task = Task::findOrFail($id);
-
-        if ($task->status === 'approved') {
-            return redirect()->back()->with('error', 'Approved task cannot be edited.');
-        }
-
-        $attachment = $task->attachment;
-
-        if ($request->hasFile('attachment')) {
-
-            $attachment = time() . '.' .
-                $request->attachment->extension();
-
-            $request->attachment->move(
-                public_path('uploads/tasks'),
-                $attachment
-            );
-        }
-
-        $task->update([
-            'title'       => $request->title,
-            'description' => $request->description,
-            'user_id'     => $request->user_id,
-            'priority'    => $request->priority,
-            'deadline'    => $request->deadline,
-            'status'      => $request->status,
-            'attachment'  => $attachment,
-        ]);
+        $this->taskRepository->updateTask($request, $id);
 
         return redirect()->route('tasks.index')->with('success', 'Task Updated Successfully');
     }
 
+    //delete task 
     public function destroy($id)
     {
-        $task = Task::findOrFail($id);
-        $task->delete();
+        $this->taskRepository->deleteTask($id);
 
         return redirect()->route('tasks.index')->with('success', 'Intern deleted successfully.');
     }
 
+    //show task detail
     public function viewTask($id)
     {
-        $task = Task::with([
-            'intern.profile',
-            'latestSubmission',
-            'latestReview'
-        ])->findOrFail($id);
+        $task = $this->taskRepository->taskDetail($id);
 
         return view('tasks.viewTask', compact('task'));
     }
 
+    //show review form
     public function review($id)
     {
-        $task = Task::with([
-            'intern.profile',
-            'latestSubmission',
-            'latestReview'
-        ])->findOrFail($id);
+        $task = $this->taskRepository->taskReview($id);
 
         if ($task->status !== 'submitted') {
-            return redirect()->back()->with('error', 'Only submitted tasks can be reviewed.');
+            return redirect()
+                ->route('tasks.view', $task->id)
+                ->with('error', 'Only submitted tasks can be reviewed.');
         }
-
         return view('tasks.review', compact('task'));
     }
 
+    //store review of task
     public function submitReview(ReviewTaskRequest $request, $id)
     {
-        $task = Task::findOrFail($id);
-
-        if ($task->status !== 'submitted') {
-            return back()->with('error', 'Task already reviewed.');
-        }
-
-        TaskReview::create([
-            'task_id' => $task->id,
-            'reviewer_id' => Auth::id(),
-            'status' => $request->status,
-            'review_comment' => $request->review_comment,
-            'rejection_reason' => $request->rejection_reason,
-            'reviewed_at' => now()
-        ]);
-
-        $task->update([
-            'status' => $request->status
-        ]);
+        $task = $this->taskRepository->submitReview($request, $id);
 
         return redirect()->route('tasks.view', $task->id)->with('success', 'Task reviewed successfully.');
     }
 
+    // listing mytask for intern
     public function myTasks()
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
-        }
-        $tasks = Task::with('submissions')
-            ->where('user_id', Auth::id())
-            ->latest()
-            ->paginate(10);
+       $tasks = $this->taskRepository->myTasks();
 
         return view('myTask.index', compact('tasks'));
     }
 
+    //detail of task for intern
     public function showMyTask($id)
     {
-        $task = Task::with([
-            'intern',
-            'submissions',
-            'comments.user',
-            'latestReview'
-        ])->findOrFail($id);
+        $task = $this->taskRepository->showMyTask($id);
 
         return view('myTask.show', compact('task'));
     }

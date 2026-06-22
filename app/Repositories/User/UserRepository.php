@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Repositories;
+namespace App\Repositories\User;
 
 use App\Models\User;
 use App\Models\Role;
@@ -75,14 +75,12 @@ class UserRepository
     //select edit id intern
     public function getInternById($id)
     {
-        return User::with('profile')
-            ->findOrFail($id);
+        return User::with('profile')->findOrFail($id);
     }
 
     //update intern 
     public function updateIntern($request, $id)
     {
-
         $user = User::with('profile')->findOrFail($id);
 
         $imageName = optional($user->profile)->image;
@@ -92,10 +90,7 @@ class UserRepository
             $imageName = time() . '.' .
                 $request->image->extension();
 
-            $request->image->move(
-                public_path('uploads/interns'),
-                $imageName
-            );
+            $request->image->move(public_path('uploads/interns'),$imageName);
         }
 
         $user->update([
@@ -107,12 +102,7 @@ class UserRepository
         $user->profile()->updateOrCreate(
 
             ['user_id' => $user->id],
-
-            [
-                'phone' => $request->phone,
-                'joining_date' => $request->joining_date,
-                'image' => $imageName,
-            ]
+            ['phone' => $request->phone,'joining_date' => $request->joining_date,'image' => $imageName,]
         );
     }
 
@@ -139,7 +129,6 @@ class UserRepository
     public function updateProfile($request)
     {
         $user = Auth::user();
-
         $imageName = optional($user->profile)->image;
 
         if ($request->hasFile('image')) {
@@ -166,12 +155,11 @@ class UserRepository
     public function changePassword($request)
     {
         $user = Auth::user();
-
         if (!Hash::check(
             $request->current_password,
             $user->password
-        )) {
-
+        )) 
+        {
             return back()->withErrors(['current_password' => 'Current password is incorrect.']);
         }
 
