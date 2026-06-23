@@ -47,10 +47,7 @@ class TaskRepository
         $fileName = null;
         if ($request->hasFile('attachment')) {
             $fileName = time() . '.' . $request->attachment->extension();
-            $request->attachment->move(
-                public_path('uploads/tasks'),
-                $fileName
-            );
+            $request->attachment->move(public_path('uploads/tasks'),$fileName);
         }
 
         Task::create([
@@ -89,8 +86,7 @@ class TaskRepository
 
         if ($request->hasFile('attachment')) {
 
-            $attachment = time() . '.' .
-                $request->attachment->extension();
+            $attachment = time() . '.' .$request->attachment->extension();
 
             $request->attachment->move(public_path('uploads/tasks'), $attachment);
         }
@@ -178,5 +174,15 @@ class TaskRepository
         ])->findOrFail($id);
     }
 
+    //download intern task 
+    public function downloadTask(Task $task)
+    {
+        $filePath = public_path('uploads/tasks/' . $task->attachment);
 
+        if (!file_exists($filePath)) {
+            abort(404, 'File not found.');
+        }
+
+        return response()->download($filePath, $task->attachmente);
+    }
 }

@@ -13,10 +13,7 @@ class TaskSubmissionRepository
     {
         $user = Auth::user();
 
-        $query = TaskSubmission::with([
-            'task.latestReview',
-            'user'
-        ]);
+        $query = TaskSubmission::with(['task.latestReview','user']);
 
         if ($user->role->role_name === 'Intern') {
             $query->where('user_id', $user->id);
@@ -24,11 +21,7 @@ class TaskSubmissionRepository
 
         if ($request->filled('task')) {
             $query->whereHas('task', function ($q) use ($request) {
-                $q->where(
-                    'title',
-                    'like',
-                    '%' . $request->task . '%'
-                );
+                $q->where('title','like','%' . $request->task . '%');
             });
         }
 
@@ -66,10 +59,7 @@ class TaskSubmissionRepository
             $fileName = time() . '_' .
                 $file->getClientOriginalName();
 
-            $file->move(
-                public_path('uploads/submissions'),
-                $fileName
-            );
+            $file->move(public_path('uploads/submissions'),$fileName);
         }
 
         TaskSubmission::create([
@@ -95,4 +85,20 @@ class TaskSubmissionRepository
             'user'
         ]);
     }
+
+    public function downloadSubmission(TaskSubmission $submission)
+{
+    $filePath = public_path(
+        'uploads/submissions/' . $submission->submission_file
+    );
+
+    if (!file_exists($filePath)) {
+        abort(404, 'File not found.');
+    }
+
+    return response()->download(
+        $filePath,
+        $submission->submission_file
+    );
+}
 }

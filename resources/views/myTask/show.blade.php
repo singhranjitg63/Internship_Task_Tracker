@@ -63,7 +63,9 @@
 
                                 @if($task->attachment)
 
-                                <a href="{{ asset('uploads/tasks/'.$task->attachment) }}" target="_blank">
+                                 <a href="{{ route('tasks.download', $task->id) }}"
+                                    class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download"></i>
                                     Download
                                 </a>
                                 @else

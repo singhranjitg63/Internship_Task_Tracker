@@ -19,9 +19,9 @@
                             <label class="form-label fw-semibold">Status</label>
                             <select name="status" class="form-select">
                                 <option value="">All Status</option>
-                                <option value="submitted"{{ request('status') == 'submitted' ? 'selected' : '' }}>Under Review</option>
-                                <option value="approved"{{ request('status') == 'approved' ? 'selected' : '' }}>Approved</option>
-                                <option value="rejected"{{ request('status') == 'rejected' ? 'selected' : '' }}>Rejected</option>
+                                <option value="submitted" {{ request('status') == 'submitted' ? 'selected' : '' }}>Under Review</option>
+                                <option value="approved" {{ request('status') == 'approved' ? 'selected' : '' }}>Approved</option>
+                                <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>Rejected</option>
                             </select>
                         </div>
 
@@ -63,9 +63,9 @@
                             <td>{{ $submission->task->title }}</td>
                             <td>{{ Str::limit($submission->submission_note,50) }}</td>
                             <td>@if($submission->submission_file)
-                                <a href="{{ asset('uploads/submissions/'.$submission->submission_file) }}"
-                                    target="_blank"
+                                <a href="{{ route('submissions.download', $submission->id) }}"
                                     class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download"></i>
                                     Download
                                 </a>
                                 @else

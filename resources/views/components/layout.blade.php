@@ -73,13 +73,13 @@
                 </a>
                 @endif
 
-               
+
                 <a href="{{ route('submissions.index') }}"
                     class="btn btn-dark text-start">
                     <i class="bi bi-file-earmark-text me-2"></i>
                     Submissions
                 </a>
-               
+
 
                 @if(!auth()->user()->isIntern())
                 <a href="{{ route('reports.index') }}"
@@ -89,11 +89,11 @@
                 </a>
                 @endif
 
- <a href=""
-   class="btn btn-dark text-start">
-    <i class="bi bi-chat-left me-2"></i>
-    Comments
-</a>
+                <a href=""
+                    class="btn btn-dark text-start">
+                    <i class="bi bi-chat-left me-2"></i>
+                    Comments
+                </a>
 
                 <a href="{{ route('profile.index') }}"
                     class="btn btn-dark text-start">
@@ -140,9 +140,7 @@
 
                         <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
                             style="width:35px;height:35px;">
-
                             IU
-
                         </div>
                         <a href="{{ route('profile.index') }}">
                             <span class="fw-semibold">

@@ -58,6 +58,7 @@ Route::prefix('tasks')
         Route::get('/{task}/start', 'startTask')->name('tasks.start');
         Route::get('/my-tasks', 'myTasks')->name('tasks.myTasks');
         Route::get('/my-tasks/{id}', 'showMyTask')->name('showMyTask');
+        Route::get('/download/{task}','download')->name('tasks.download');
     });
 
 //submission route  
@@ -69,6 +70,7 @@ Route::prefix('submissions')
         Route::get('/create/{task}', 'create')->name('submissions.create');
         Route::post('/store/{task}', 'store')->name('submissions.store');
         Route::get('/view/{submission}', 'show')->name('submissions.show');
+        Route::get('/download/{submission}','download')->name('submissions.download');
     });
 
 //profile route 
@@ -97,3 +99,4 @@ Route::middleware('auth')
         Route::get('/tasks/{task}/comments', 'index')->name('comments.index');
         Route::post('/tasks/{task}/comments', 'store')->name('comments.store');
     });
+

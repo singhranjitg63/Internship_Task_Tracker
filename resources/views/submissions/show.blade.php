@@ -90,13 +90,10 @@
 
                                     @if($submission->submission_file)
 
-                                    <a href="{{ asset('uploads/submissions/' . $submission->submission_file) }}"
-                                        target="_blank"
+                                    <a href="{{ route('submissions.download', $submission->id) }}"
                                         class="btn btn-sm btn-outline-primary">
-
                                         <i class="bi bi-download"></i>
                                         Download File
-
                                     </a>
 
                                     @else
