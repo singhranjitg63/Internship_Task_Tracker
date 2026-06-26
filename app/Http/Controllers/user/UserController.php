@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreUserRequest;
@@ -24,20 +25,25 @@ class UserController extends Controller
     //show listing data intern
     public function index(Request $request)
     {
-        $interns = $this->userRepository
-            ->getInterns($request);
+        $this->authorize('viewAny', User::class);
+
+        $interns = $this->userRepository->getInterns($request);
         return view('interns.index', compact('interns'));
     }
 
     //show create intern form
     public function create()
     {
+        $this->authorize('create', User::class);
+
         return view('interns.create');
     }
 
     //Store intern.
     public function store(StoreUserRequest $request)
     {
+        $this->authorize('create', User::class);
+
         $this->userRepository->createIntern($request);
         return redirect()->route('internsListing')->with('success', 'Intern created successfully.');
     }
@@ -45,6 +51,9 @@ class UserController extends Controller
     //Show edit form.
     public function edit($id)
     {
+        $intern = User::findOrFail($id);
+
+        $this->authorize('update', $intern);
         $intern = $this->userRepository->getInternById($id);
 
         return view('interns.edit', compact('intern'));
@@ -53,6 +62,9 @@ class UserController extends Controller
     //Update intern.
     public function update(UpdateUserRequest $request, $id)
     {
+        $intern = User::findOrFail($id);
+        $this->authorize('update', $intern);
+
         $this->userRepository->updateIntern($request, $id);
         return redirect()->route('internsListing')->with('success', 'Intern updated successfully.');
     }

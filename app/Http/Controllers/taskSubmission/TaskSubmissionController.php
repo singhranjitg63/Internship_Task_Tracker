@@ -52,15 +52,14 @@ class TaskSubmissionController extends Controller
     public function show(TaskSubmission $submission)
     {
         $submission = $this->taskSubmissionRepository->showSubmission($submission);
-        
+
         return view('submissions.show', compact('submission'));
     }
 
+    //download submission task.
     public function download(TaskSubmission $submission)
-{
-    return $this->taskSubmissionRepository
-        ->downloadSubmission($submission);
+    {
+        return $this->taskSubmissionRepository
+            ->downloadSubmission($submission);
+    }
 }
-    
-}
-

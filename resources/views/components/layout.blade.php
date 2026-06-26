@@ -49,29 +49,29 @@
                     Dashboard
                 </a>
 
-                @if(!auth()->user()->isIntern())
+                @can('viewAny', App\Models\User::class)
                 <a href="{{ route('internsListing') }}"
                     class="btn btn-dark text-start">
                     <i class="bi bi-people-fill me-2"></i>
                     Interns
                 </a>
-                @endif
+                @endcan
 
-                @if(!auth()->user()->isIntern())
+                @can('viewAny', App\Models\User::class)
                 <a href="{{ route('tasks.index') }}"
                     class="btn btn-dark text-start">
                     <i class="bi bi-list-check me-2"></i>
                     Tasks
                 </a>
-                @endif
+                @endcan
 
-                @if(!auth()->user()->isTeamLead())
+                @can('myTasks', App\Models\Task::class)
                 <a href="{{ route('tasks.myTasks') }}"
                     class="btn btn-dark text-start">
                     <i class="bi bi-list-check me-2"></i>
                     My Tasks
                 </a>
-                @endif
+                @endcan
 
 
                 <a href="{{ route('submissions.index') }}"
@@ -81,13 +81,13 @@
                 </a>
 
 
-                @if(!auth()->user()->isIntern())
+                @can('viewAny', App\Models\User::class)
                 <a href="{{ route('reports.index') }}"
                     class="btn btn-dark text-start">
                     <i class="bi bi-graph-up me-2"></i>
                     Reports
                 </a>
-                @endif
+                @endcan
 
                 <a href=""
                     class="btn btn-dark text-start">

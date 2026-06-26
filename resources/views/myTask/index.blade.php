@@ -156,7 +156,7 @@
                                             </a>
 
                                             <small class="text-muted">
-                                                {{ Str::limit($task->description, 50) }}
+                                                {{ Str::limit($task->description, 20) }}
                                             </small>
 
                                         </div>
@@ -255,31 +255,22 @@
                                 </td>
 
                                 <td>
-                                    <a href="{{ route('showMyTask', $task->id) }}"
-                                        class="btn btn-outline-info btn-sm">
-
+                                    <a href="{{ route('showMyTask', $task->id) }}" class="btn btn-outline-info btn-sm">
                                         View Details
-
                                     </a>
 
                                     @if($task->status == 'pending')
 
-                                    <a href="{{ route('tasks.start',$task->id) }}"
-                                        class="btn btn-primary btn-sm">
-
+                                    <a href="{{ route('tasks.start',$task->id) }}" class="btn btn-primary btn-sm">
                                         Start Task
-
                                     </a>
 
                                     @endif
 
                                     @if($task->status == 'in_progress')
 
-                                    <a href="{{ route('submissions.create', $task->id) }}"
-                                        class="btn btn-success btn-sm">
-
+                                    <a href="{{ route('submissions.create', $task->id) }}" class="btn btn-success btn-sm">
                                         Submit Task
-
                                     </a>
 
                                     @endif
@@ -295,26 +286,18 @@
 
                                     @if($task->status == 'rejected')
 
-                                    <a href="{{ route('submissions.create',$task->id) }}"
-                                        class="btn btn-outline-danger btn-sm">
-
+                                    <a href="{{ route('submissions.create',$task->id) }}" class="btn btn-outline-danger btn-sm">
                                         Resubmit
-
                                     </a>
                                     @endif
                                     @if($task->status == 'approved')
 
-                                    <a href="{{ route('submissions.show',$submission->id) }}"
-                                        class="btn btn-outline-secondary btn-sm">
-
+                                    <a href="{{ route('submissions.show',$submission->id) }}" class="btn btn-outline-secondary btn-sm">
                                         View
-
                                     </a>
 
                                     @endif
-
                                 </td>
-
                             </tr>
 
                             @empty
@@ -322,9 +305,7 @@
                             <tr>
 
                                 <td colspan="6" class="text-center py-4">
-
                                     No tasks found.
-
                                 </td>
 
                             </tr>

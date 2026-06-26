@@ -147,9 +147,7 @@ class TaskRepository
             'reviewed_at' => now()
         ]);
 
-        $task->update([
-            'status' => $request->status
-        ]);
+        $task->update(['status' => $request->status]);
 
         return $task->fresh();
     }
@@ -158,9 +156,7 @@ class TaskRepository
     public function myTasks()
     {
         return Task::with('submissions')
-            ->where('user_id', Auth::id())
-            ->latest()
-            ->paginate(10);
+            ->where('user_id', Auth::id())->latest()->paginate(10);
     }
 
     //detail of task for intern
