@@ -5,6 +5,7 @@ namespace App\Repositories\TaskSubmission;
 use App\Models\Task;
 use App\Models\TaskSubmission;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class TaskSubmissionRepository
 {
@@ -48,45 +49,62 @@ class TaskSubmissionRepository
     // Store Submission
     public function storeSubmission($request, Task $task)
     {
-        $fileName = null;
+        try {
 
-        if ($request->hasFile('submission_file')) {
+            DB::transaction(function () use ($request, $task) {
 
-            $file = $request->file('submission_file');
+                $fileName = null;
 
-            $fileName = time() . '_' .$file->getClientOriginalName();
+                if ($request->hasFile('submission_file')) {
 
-            $file->move(public_path('uploads/submissions'), $fileName);
+                    $file = $request->file('submission_file');
+
+                    $fileName = time() . '_' . $file->getClientOriginalName();
+
+                    $file->move(
+                        public_path('uploads/submissions'),
+                        $fileName
+                    );
+                }
+
+                TaskSubmission::create([
+                    'task_id' => $task->id,
+                    'user_id' => Auth::id(),
+                    'submission_note' => $request->submission_note,
+                    'submission_file' => $fileName,
+                    'submitted_at' => now(),
+                ]);
+
+                $task->update(['status' => 'submitted']);
+            });
+
+            return true;
+        } catch (\Exception $e) {
+            report($e);
+            return false;
         }
-
-        TaskSubmission::create([
-            'task_id' => $task->id,
-            'user_id' => Auth::id(),
-            'submission_note' => $request->submission_note,
-            'submission_file' => $fileName,
-            'submitted_at' => now(),
-        ]);
-
-        $task->update(['status' => 'submitted']);
-
-        return $task;
     }
 
     // Show Submission
     public function showSubmission(TaskSubmission $submission)
     {
-        return $submission->load(['task.latestReview','user']);
+        return $submission->load(['task.latestReview', 'user']);
     }
 
     //download submission task 
     public function downloadSubmission(TaskSubmission $submission)
     {
-        $filePath = public_path('uploads/submissions/' . $submission->submission_file);
+        try {
+            $filePath = public_path('uploads/submissions/' . $submission->submission_file);
 
-        if (!file_exists($filePath)) {
-            abort(404, 'File not found.');
+            if (!file_exists($filePath)) {
+                abort(404, 'File not found.');
+            }
+
+            return response()->download($filePath, $submission->submission_file);
+        } catch (\Exception $e) {
+            report($e);
+            return false;
         }
-
-        return response()->download($filePath, $submission->submission_file);
     }
 }

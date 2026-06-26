@@ -8,8 +8,8 @@ use App\Models\User;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Http\Requests\ReviewTaskRequest;
-use Illuminate\Http\Request;
 use App\Repositories\Task\TaskRepository;
+use Illuminate\Http\Request;
 
 class TaskController extends Controller
 {
@@ -38,6 +38,7 @@ class TaskController extends Controller
     public function create()
     {
         $this->authorize('create', Task::class);
+
         $interns = User::whereHas('role', function ($q) {
             $q->where('role_name', 'Intern');
         })->where('status', 'active')->get();
@@ -49,6 +50,7 @@ class TaskController extends Controller
     public function store(StoreTaskRequest $request)
     {
         $this->authorize('create', Task::class);
+
         $this->taskRepository->store($request);
 
         return redirect()->route('tasks.index')->with('success', 'Task Created Successfully');
@@ -58,8 +60,8 @@ class TaskController extends Controller
     public function edit($id)
     {
         $task = Task::findOrFail($id);
+        $this->authorize('update', $task);
 
-    $this->authorize('update', $task);
         $task = $this->taskRepository->editTask($id);
 
         return view('tasks.edit', $task);
@@ -69,8 +71,8 @@ class TaskController extends Controller
     public function update(UpdateTaskRequest $request, $id)
     {
         $task = Task::findOrFail($id);
+        $this->authorize('update', $task);
 
-    $this->authorize('update', $task);
         $this->taskRepository->updateTask($request, $id);
 
         return redirect()->route('tasks.index')->with('success', 'Task Updated Successfully');
@@ -80,8 +82,8 @@ class TaskController extends Controller
     public function destroy($id)
     {
         $task = Task::findOrFail($id);
+        $this->authorize('delete', $task);
 
-    $this->authorize('delete', $task);
         $this->taskRepository->deleteTask($id);
 
         return redirect()->route('tasks.index')->with('success', 'Intern deleted successfully.');
@@ -112,7 +114,7 @@ class TaskController extends Controller
     //store review of task
     public function submitReview(ReviewTaskRequest $request, $id)
     {
-          $this->authorize('review', Task::class);
+        $this->authorize('review', Task::class);
         $task = $this->taskRepository->submitReview($request, $id);
 
         return redirect()->route('tasks.view', $task->id)->with('success', 'Task reviewed successfully.');
@@ -121,8 +123,8 @@ class TaskController extends Controller
     // listing mytask for intern
     public function myTasks()
     {
-         $this->authorize('myTasks', Task::class);
-       $tasks = $this->taskRepository->myTasks();
+        $this->authorize('myTasks', Task::class);
+        $tasks = $this->taskRepository->myTasks();
 
         return view('myTask.index', compact('tasks'));
     }
@@ -130,7 +132,7 @@ class TaskController extends Controller
     //detail of task for intern
     public function showMyTask($id)
     {
-         $this->authorize('myTasks', Task::class);
+        $this->authorize('myTasks', Task::class);
         $task = $this->taskRepository->showMyTask($id);
 
         return view('myTask.show', compact('task'));

@@ -6,6 +6,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\TaskReview;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class TaskRepository
 {
@@ -44,21 +45,29 @@ class TaskRepository
     //store task in task database table 
     public function store($request)
     {
-        $fileName = null;
-        if ($request->hasFile('attachment')) {
-            $fileName = time() . '.' . $request->attachment->extension();
-            $request->attachment->move(public_path('uploads/tasks'),$fileName);
-        }
+        try {
+            DB::transaction(function () use ($request) {
+                $fileName = null;
+                if ($request->hasFile('attachment')) {
+                    $fileName = time() . '.' . $request->attachment->extension();
+                    $request->attachment->move(public_path('uploads/tasks'), $fileName);
+                }
 
-        Task::create([
-            'user_id' => $request->user_id,
-            'title' => $request->title,
-            'description' => $request->description,
-            'priority' => $request->priority,
-            'deadline' => $request->deadline,
-            'status' => 'pending',
-            'attachment' => $fileName,
-        ]);
+                Task::create([
+                    'user_id' => $request->user_id,
+                    'title' => $request->title,
+                    'description' => $request->description,
+                    'priority' => $request->priority,
+                    'deadline' => $request->deadline,
+                    'status' => 'pending',
+                    'attachment' => $fileName,
+                ]);
+            });
+            return true;
+        } catch (\Exception $e) {
+            report($e);
+            return false;
+        }
     }
 
     //edit task form
@@ -76,37 +85,52 @@ class TaskRepository
     //update selected task
     public function updateTask($request, $id)
     {
-        $task = Task::findOrFail($id);
+        try {
+            DB::transaction(function () use ($request, $id) {
+                $task = Task::findOrFail($id);
 
-        if ($task->status === 'approved') {
-            return redirect()->back()->with('error', 'Approved task cannot be edited.');
+                if ($task->status === 'approved') {
+                    return redirect()->back()->with('error', 'Approved task cannot be edited.');
+                }
+
+                $attachment = $task->attachment;
+
+                if ($request->hasFile('attachment')) {
+
+                    $attachment = time() . '.' . $request->attachment->extension();
+
+                    $request->attachment->move(public_path('uploads/tasks'), $attachment);
+                }
+
+                $task->update([
+                    'title'       => $request->title,
+                    'description' => $request->description,
+                    'user_id'     => $request->user_id,
+                    'priority'    => $request->priority,
+                    'deadline'    => $request->deadline,
+                    'status'      => $request->status,
+                    'attachment'  => $attachment,
+                ]);
+            });
+            return true;
+        } catch (\Exception $e) {
+            report($e);
+            return false;
         }
-
-        $attachment = $task->attachment;
-
-        if ($request->hasFile('attachment')) {
-
-            $attachment = time() . '.' .$request->attachment->extension();
-
-            $request->attachment->move(public_path('uploads/tasks'), $attachment);
-        }
-
-        $task->update([
-            'title'       => $request->title,
-            'description' => $request->description,
-            'user_id'     => $request->user_id,
-            'priority'    => $request->priority,
-            'deadline'    => $request->deadline,
-            'status'      => $request->status,
-            'attachment'  => $attachment,
-        ]);
     }
 
     //delete task 
     public function deleteTask($id)
     {
-        $task = Task::findOrFail($id);
-        $task->delete();
+        try {
+            $task = Task::findOrFail($id);
+            $task->delete();
+
+            return true;
+        } catch (\Exception $e) {
+            report($e);
+            return false;
+        }
     }
 
     //task detail viewtask
@@ -132,24 +156,31 @@ class TaskRepository
     //submit task review 
     public function submitReview($request, $id)
     {
-        $task = Task::findOrFail($id);
+        try {
+            return DB::transaction(function () use ($request, $id) {
+                $task = Task::findOrFail($id);
 
-        if ($task->status !== 'submitted') {
-            return back()->with('error', 'Task already reviewed.');
+                if ($task->status !== 'submitted') {
+                    return back()->with('error', 'Task already reviewed.');
+                }
+
+                TaskReview::create([
+                    'task_id' => $task->id,
+                    'reviewer_id' => Auth::id(),
+                    'status' => $request->status,
+                    'review_comment' => $request->review_comment,
+                    'rejection_reason' => $request->rejection_reason,
+                    'reviewed_at' => now()
+                ]);
+
+                $task->update(['status' => $request->status]);
+
+                return $task->fresh();
+            });
+        } catch (\Exception $e) {
+            report($e);
+            return false;
         }
-
-        TaskReview::create([
-            'task_id' => $task->id,
-            'reviewer_id' => Auth::id(),
-            'status' => $request->status,
-            'review_comment' => $request->review_comment,
-            'rejection_reason' => $request->rejection_reason,
-            'reviewed_at' => now()
-        ]);
-
-        $task->update(['status' => $request->status]);
-
-        return $task->fresh();
     }
 
     //mytask listing for intern
@@ -173,6 +204,7 @@ class TaskRepository
     //download intern task 
     public function downloadTask(Task $task)
     {
+        try{
         $filePath = public_path('uploads/tasks/' . $task->attachment);
 
         if (!file_exists($filePath)) {
@@ -180,5 +212,9 @@ class TaskRepository
         }
 
         return response()->download($filePath, $task->attachmente);
+        }catch(\Exception $e){
+            report($e);
+            return false;
+        }
     }
 }

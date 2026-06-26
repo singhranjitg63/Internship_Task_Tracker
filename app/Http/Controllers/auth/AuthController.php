@@ -24,7 +24,7 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
-            return redirect()->route('dashboard');
+            return redirect()->route('dashboard')->with('success', 'login Successfully');;
         }
 
         return back()->withErrors(['email' => 'Invalid email or password.'])->withInput();

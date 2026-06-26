@@ -38,38 +38,43 @@ class UserRepository
     //create new intern 
     public function createIntern($request)
     {
-        DB::transaction(function () use ($request) {
+        try {
+            DB::transaction(function () use ($request) {
 
-            $imageName = null;
+                $imageName = null;
 
-            if ($request->hasFile('image')) {
+                if ($request->hasFile('image')) {
 
-                $imageName = time() . '.' .
-                    $request->image->extension();
+                    $imageName = time() . '.' .
+                        $request->image->extension();
 
-                $request->image->move(
-                    public_path('uploads/interns'),
-                    $imageName
-                );
-            }
+                    $request->image->move(
+                        public_path('uploads/interns'),
+                        $imageName
+                    );
+                }
 
-            $internRole = Role::where('role_name', 'Intern')->first();
+                $internRole = Role::where('role_name', 'Intern')->first();
 
-            $user = User::create([
-                'role_id' => $internRole->id,
-                'status' => $request->status,
-                'name' => $request->name,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-            ]);
+                $user = User::create([
+                    'role_id' => $internRole->id,
+                    'status' => $request->status,
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'password' => Hash::make($request->password),
+                ]);
 
-            UserProfile::create([
-                'user_id' => $user->id,
-                'phone' => $request->phone,
-                'joining_date' => $request->joining_date,
-                'image' => $imageName,
-            ]);
-        });
+                UserProfile::create([
+                    'user_id' => $user->id,
+                    'phone' => $request->phone,
+                    'joining_date' => $request->joining_date,
+                    'image' => $imageName,
+                ]);
+            });
+        } catch (\Exception $e) {
+
+            return $e->getMessage();
+        }
     }
 
     //select edit id intern
@@ -81,36 +86,49 @@ class UserRepository
     //update intern 
     public function updateIntern($request, $id)
     {
-        $user = User::with('profile')->findOrFail($id);
+        try {
 
-        $imageName = optional($user->profile)->image;
+            DB::transaction(function () use ($request, $id) {
+                $user = User::with('profile')->findOrFail($id);
 
-        if ($request->hasFile('image')) {
+                $imageName = optional($user->profile)->image;
 
-            $imageName = time() . '.' .
-                $request->image->extension();
+                if ($request->hasFile('image')) {
 
-            $request->image->move(public_path('uploads/interns'),$imageName);
+                    $imageName = time() . '.' .
+                        $request->image->extension();
+
+                    $request->image->move(public_path('uploads/interns'), $imageName);
+                }
+
+                $user->update([
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'status' => $request->status,
+                ]);
+
+                $user->profile()->updateOrCreate(
+
+                    ['user_id' => $user->id],
+                    ['phone' => $request->phone, 'joining_date' => $request->joining_date, 'image' => $imageName,]
+                );
+            });
+        } catch (\Exception $e) {
+
+            return $e->getMessage();
         }
-
-        $user->update([
-            'name' => $request->name,
-            'email' => $request->email,
-            'status' => $request->status,
-        ]);
-
-        $user->profile()->updateOrCreate(
-
-            ['user_id' => $user->id],
-            ['phone' => $request->phone,'joining_date' => $request->joining_date,'image' => $imageName,]
-        );
     }
 
     //delete data in intern listing
     public function deleteIntern($id)
     {
-        $intern = User::findOrFail($id);
-        $intern->delete();
+        try {
+            $intern = User::findOrFail($id);
+            $intern->delete();
+        } catch (\Exception $e) {
+
+            return $e->getMessage();
+        }
     }
 
     //open view page in intern details
@@ -128,45 +146,48 @@ class UserRepository
     //update profile of user 
     public function updateProfile($request)
     {
-        $user = Auth::user();
-        $imageName = optional($user->profile)->image;
+        try {
+            DB::transaction(function () use ($request) {
+                $user = Auth::user();
+                $imageName = optional($user->profile)->image;
 
-        if ($request->hasFile('image')) {
+                if ($request->hasFile('image')) {
 
-            $imageName = time() . '.' .
-                $request->image->extension();
+                    $imageName = time() . '.' . $request->image->extension();
 
-            $request->image->move(public_path('uploads/interns'),$imageName);
+                    $request->image->move(public_path('uploads/interns'), $imageName);
+                }
+
+                $user->update([
+                    'name'  => $request->name,
+                    'email' => $request->email,
+                ]);
+
+                $user->profile()->updateOrCreate(
+
+                    ['user_id' => $user->id],
+                    ['phone' => $request->phone, 'image' => $imageName,]
+                );
+            });
+        } catch (\Exception $e) {
+
+            return $e->getMessage();
         }
-
-        $user->update([
-            'name'  => $request->name,
-            'email' => $request->email,
-        ]);
-
-        $user->profile()->updateOrCreate(
-
-            ['user_id' => $user->id],
-            ['phone' => $request->phone,'image' => $imageName,]
-        );
     }
 
     //changepassword user profile login
     public function changePassword($request)
     {
-        $user = Auth::user();
-        if (!Hash::check(
-            $request->current_password,
-            $user->password
-        )) 
-        {
-            return back()->withErrors(['current_password' => 'Current password is incorrect.']);
-        }
+        try {
+            $user = Auth::user();
+            if (!Hash::check($request->current_password, $user->password)) {
+                return back()->withErrors(['current_password' => 'Current password is incorrect.']);
+            }
 
-        $user->update([
-            'password' => Hash::make(
-                $request->new_password
-            )
-        ]);
+            $user->update(['password' => Hash::make($request->new_password)]);
+        } catch (\Exception $e) {
+
+            return $e->getMessage();
+        }
     }
 }
