@@ -29,22 +29,13 @@
                     <div class="row g-3 align-items-end">
 
                         <div class="col-md-3">
-
-                            <label class="form-label">
-                                Search by title
-                            </label>
-
-                            <input type="text"
-                                class="form-control"
-                                placeholder="Enter task title...">
-
+                            <label class="form-label">Search by title</label>
+                            <input type="text" class="form-control" placeholder="Enter task title...">
                         </div>
 
                         <div class="col-md-2">
 
-                            <label class="form-label">
-                                Status
-                            </label>
+                            <label class="form-label">Status</label>
 
                             <select class="form-select">
                                 <option>All Statuses</option>
@@ -59,9 +50,7 @@
 
                         <div class="col-md-2">
 
-                            <label class="form-label">
-                                Priority
-                            </label>
+                            <label class="form-label">Priority</label>
 
                             <select class="form-select">
                                 <option>All Priorities</option>
@@ -73,33 +62,20 @@
                         </div>
 
                         <div class="col-md-2">
-
-                            <label class="form-label">
-                                Deadline
-                            </label>
-
+                            <label class="form-label">Deadline</label>
                             <input type="date" class="form-control">
-
                         </div>
 
                         <div class="col-md-3 d-flex gap-2">
-
-                            <button type="reset"
-                                class="btn btn-outline-secondary flex-fill">
-
+                            <button type="reset" class="btn btn-outline-secondary flex-fill">
                                 <i class="bi bi-arrow-counterclockwise me-2"></i>
                                 Reset
-
                             </button>
 
-                            <button type="submit"
-                                class="btn btn-primary flex-fill">
-
+                            <button type="submit" class="btn btn-primary flex-fill">
                                 <i class="bi bi-funnel me-2"></i>
                                 Apply
-
                             </button>
-
                         </div>
 
                     </div>
@@ -137,177 +113,115 @@
                             @forelse($tasks as $task)
 
                             <tr>
-
                                 <td>
-
                                     <div class="d-flex align-items-center gap-3">
-
                                         <div>
                                             <i class="bi bi-file-earmark-text fs-3 text-primary"></i>
                                         </div>
-
                                         <div>
-
-                                            <a href="{{ route('showMyTask', $task->id) }}"
-                                                class="fw-semibold text-decoration-none">
-
+                                            <a href="{{ route('showMyTask', $task->id) }}"class="fw-semibold text-decoration-none">
                                                 {{ $task->title }}
-
                                             </a>
-
                                             <small class="text-muted">
                                                 {{ Str::limit($task->description, 20) }}
                                             </small>
-
                                         </div>
-
                                     </div>
-
                                 </td>
-
                                 <td>
-
                                     @if($task->priority == 'High')
-                                    <span class="badge bg-danger">
-                                        High
-                                    </span>
+                                    <span class="badge bg-danger">High</span>
 
                                     @elseif($task->priority == 'Medium')
-                                    <span class="badge bg-warning text-dark">
-                                        Medium
-                                    </span>
+                                    <span class="badge bg-warning text-dark">Medium</span>
 
                                     @else
-                                    <span class="badge bg-success">
-                                        Low
-                                    </span>
+                                    <span class="badge bg-success">Low</span>
                                     @endif
 
                                 </td>
-
                                 <td>
                                     {{ \Carbon\Carbon::parse($task->deadline)->format('M d, Y') }}
                                 </td>
-
                                 <td>
-
                                     @if($task->status == 'pending')
-                                    <span class="badge bg-secondary">
-                                        Pending
-                                    </span>
+                                    <span class="badge bg-secondary">Pending</span>
 
                                     @elseif($task->status == 'in_progress')
-                                    <span class="badge bg-primary">
-                                        In Progress
-                                    </span>
+                                    <span class="badge bg-primary">In Progress</span>
 
                                     @elseif($task->status == 'submitted')
-                                    <span class="badge bg-info text-dark">
-                                        Submitted
-                                    </span>
+                                    <span class="badge bg-info text-dark">Submitted</span>
 
                                     @elseif($task->status == 'approved')
-                                    <span class="badge bg-success">
-                                        Approved
-                                    </span>
+                                    <span class="badge bg-success">Approved</span>
 
                                     @elseif($task->status == 'rejected')
-                                    <span class="badge bg-danger">
-                                        Rejected
-                                    </span>
+                                    <span class="badge bg-danger">Rejected</span>
 
                                     @endif
-
                                 </td>
-
                                 <td>
-
                                     @php
                                     $submission = $task->submissions->last();
                                     @endphp
 
                                     @if($submission && $submission->rejection_reason)
-
-                                    <span class="badge bg-danger">
-                                        Rejected
-                                    </span>
+                                    <span class="badge bg-danger">Rejected</span>
 
                                     @elseif($task->status == 'submitted')
-
-                                    <span class="badge bg-warning text-dark">
-                                        Under Review
-                                    </span>
+                                    <span class="badge bg-warning text-dark">Under Review</span>
 
                                     @elseif($task->status == 'approved')
-
-                                    <span class="badge bg-success">
-                                        Approved
-                                    </span>
+                                    <span class="badge bg-success">Approved</span>
 
                                     @else
-
-                                    <span class="badge bg-secondary">
-                                        Awaiting Review
-                                    </span>
+                                    <span class="badge bg-secondary">Awaiting Review</span>
 
                                     @endif
-
                                 </td>
-
                                 <td>
                                     <a href="{{ route('showMyTask', $task->id) }}" class="btn btn-outline-info btn-sm">
                                         View Details
                                     </a>
 
                                     @if($task->status == 'pending')
-
                                     <a href="{{ route('tasks.start',$task->id) }}" class="btn btn-primary btn-sm">
                                         Start Task
                                     </a>
-
                                     @endif
 
                                     @if($task->status == 'in_progress')
-
                                     <a href="{{ route('submissions.create', $task->id) }}" class="btn btn-success btn-sm">
                                         Submit Task
                                     </a>
-
                                     @endif
 
                                     @if($task->status === 'submitted' && $submission)
-
-                                    <a href="{{ route('submissions.show',$submission->id) }}"
-                                        class="btn btn-outline-primary btn-sm">
+                                    <a href="{{ route('submissions.show',$submission->id) }}" class="btn btn-outline-primary btn-sm">
                                         View Submission
                                     </a>
-
                                     @endif
 
                                     @if($task->status == 'rejected')
-
                                     <a href="{{ route('submissions.create',$task->id) }}" class="btn btn-outline-danger btn-sm">
                                         Resubmit
                                     </a>
                                     @endif
-                                    @if($task->status == 'approved')
 
+                                    @if($task->status == 'approved')
                                     <a href="{{ route('submissions.show',$submission->id) }}" class="btn btn-outline-secondary btn-sm">
                                         View
                                     </a>
-
                                     @endif
+
                                 </td>
                             </tr>
 
                             @empty
 
                             <tr>
-
-                                <td colspan="6" class="text-center py-4">
-                                    No tasks found.
-                                </td>
-
+                                <td colspan="6" class="text-center py-4">No tasks found.</td>
                             </tr>
 
                             @endforelse
@@ -323,13 +237,10 @@
             <div class="card-footer bg-white">
 
                 <div class="d-flex justify-content-between align-items-center">
-
                     <small class="text-muted">
                         Showing {{ $tasks->count() }} results
                     </small>
-
                     {{ $tasks->links() }}
-
                 </div>
 
             </div>
@@ -338,9 +249,7 @@
 
         <!-- Footer -->
         <div class="text-center mt-4 text-muted">
-
             © 2025 Internship Task Tracker. All rights reserved.
-
         </div>
 
     </div>
